@@ -20,6 +20,14 @@
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
     body { background: var(--bg); color: var(--text); }
 
+    .iia-banner {
+      background: #ffffff url('iia-banner-bg.png') right center / cover no-repeat;
+      border-bottom: 3px solid #8b1e24;
+      padding: 10px 20px;
+      width: 100%;
+    }
+    .iia-banner-inner { max-width: 1240px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+    .iia-banner-svg { height: 66px; width: auto; max-width: 100%; object-fit: contain; display: block; }
     .topbar { background: #071630; color: #cbd5e1; font-size: 12px; padding: 7px 20px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
     .topbar strong { color: #fbbf24; }
     header { background: var(--navy); color: #fff; padding: 14px 22px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; box-shadow: 0 3px 12px rgba(0,0,0,0.15); }
@@ -89,20 +97,33 @@
 </head>
 <body>
 
+  <!-- OFFICIAL IIA BANNER (from iiaonline.in) -->
+  <div class="iia-banner">
+    <div class="iia-banner-inner">
+      <img src="iia-official-banner-logo.svg" onerror="this.onerror=null;this.src='https://iiaonline.in/content/img/IIA%20Logo%20PNG.png';" alt="Indian Industries Association — An Apex Body of Micro, Small &amp; Medium Enterprises (In the Service of MSME Since 1985)" class="iia-banner-svg" />
+      <div style="text-align:right;">
+        <div style="font-size:12px;font-weight:700;color:#8b1e24;">IIA Export Facilitation Centre (IEFC)</div>
+        <div style="font-size:11.5px;color:#475569;">Authorized Certificate of Origin (COO) Issuing Agency</div>
+      </div>
+    </div>
+  </div>
+
   <div class="topbar">
-    <span>🇮🇳 <strong>Indian Industries Association (IIA)</strong> • Export Facilitation Centre (IEFC) — Phase 1 MVP</span>
-    <span>💬 IIA Official WhatsApp: <strong>+91 86018 55549</strong> • Official COO Issuing Agency</span>
+    <span>🇮🇳 <strong>Indian Industries Association (IIA)</strong> • Export Facilitation Centre (IEFC)</span>
+    <span>💬 IIA Official WhatsApp: <strong>+91 86018 55549</strong> • Live UN Comtrade (5,000+ HSN Codes)</span>
   </div>
 
   <header>
     <div class="brand">
-      <img src="https://iiaonline.in/content/img/IIA%20Logo%20PNG.png" alt="IIA Logo" onerror="this.style.display='none';" />
       <div>
         <h1>IIA EXPORT <span>CONNECT</span> (IEFC)</h1>
         <p>HSN Export Intelligence • India FTA Duty-Savings Calculator • Verified Foreign Buyer Leads &amp; COO Desk</p>
       </div>
     </div>
-    <span class="badge-live">● 7 Active India FTAs Loaded</span>
+    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+      <span class="badge-live">● 7 Active India FTAs • 5,000+ HSN Live</span>
+      <button id="memberAuthBtn" class="btn btn-saffron btn-sm" onclick="openOtpModal()">🔐 Member WhatsApp OTP Login</button>
+    </div>
   </header>
 
   <div class="container">
@@ -128,14 +149,18 @@
       <div class="search-row">
         <input id="hsnSearch" type="text" placeholder="Enter 4/6-digit HSN or product (e.g., 3919, 4016, 4201, 6403, 7318, Tape, Rubber, Leather)..." oninput="renderHsnCards()" />
         <select id="sectorFilter" onchange="renderHsnCards()">
-          <option value="">All UP/Kanpur Priority Sectors</option>
+          <option value="">All UP / IIA Priority Sectors</option>
+          <option>Leather &amp; Footwear</option>
           <option>Packaging &amp; Tapes</option>
           <option>Rubber &amp; Polymers</option>
           <option>Leather &amp; Saddlery</option>
-          <option>Leather &amp; Footwear</option>
           <option>Engineering &amp; Auto Parts</option>
-          <option>Packaging &amp; Paper</option>
+          <option>Textiles &amp; Apparel</option>
           <option>Textiles &amp; Carpets</option>
+          <option>Handicrafts &amp; Metalware</option>
+          <option>Sports Goods</option>
+          <option>Glassware &amp; Ceramics</option>
+          <option>Packaging &amp; Paper</option>
           <option>Electricals &amp; Machinery</option>
           <option>Agro &amp; Food Processing</option>
         </select>
@@ -152,8 +177,12 @@
       <div class="split">
         <div class="form-grid" style="align-content:start;">
           <div class="full">
-            <label style="font-size:12px;font-weight:700;">Select HSN Code / Product</label>
-            <select id="calcHsn" onchange="runFtaCalc()"></select>
+            <label style="font-size:12px;font-weight:700;">Select Priority UP/IIA HSN Code</label>
+            <select id="calcHsn" onchange="document.getElementById('calcCustomHsn').value=''; runFtaCalc()"></select>
+          </div>
+          <div class="full">
+            <label style="font-size:12px;font-weight:700;">Or Enter Any Custom 4/6-Digit HSN Code (Optional)</label>
+            <input id="calcCustomHsn" type="text" placeholder="e.g., 6402, 6109, 7419, 8708..." oninput="runFtaCalc()" />
           </div>
           <div class="full">
             <label style="font-size:12px;font-weight:700;">Select India FTA / Destination Bloc</label>
@@ -180,20 +209,33 @@
 
     <!-- TAB 3: FOREIGN BUYER LEADS -->
     <section id="tab-buyers" class="panel hidden">
-      <h2>Verified Foreign Buyer Leads (Filter by HSN &amp; FTA Country)</h2>
-      <p class="sub">Connect with overseas importers actively buying your HSN code. Use <strong>Generate FTA Pitch</strong> to pitch your 0% duty advantage immediately.</p>
+      <h2>Real Foreign Buyer Discovery &amp; Verified Leads (By HSN &amp; FTA Country)</h2>
+      <p class="sub">Filter IEFC buyer directory OR launch <strong>1-Click Real Buyer Discovery</strong> across US Customs (ImportYeti), Volza, LinkedIn Procurement Heads, Indian Trade Portal &amp; Apollo.io.</p>
       <div class="search-row">
-        <input id="buyerSearch" type="text" placeholder="Filter by HSN (e.g. 3919, 4016, 6403) or product..." oninput="renderBuyers()" />
+        <input id="buyerSearch" type="text" placeholder="Enter HSN (e.g. 6402, 3919, 4016, 8708) or product..." oninput="renderBuyers()" />
         <select id="buyerCountry" onchange="renderBuyers()">
           <option value="">All Countries</option>
           <option>United Arab Emirates</option>
-          <option>Australia</option>
-          <option>Switzerland</option>
           <option>United States</option>
           <option>Germany</option>
           <option>United Kingdom</option>
+          <option>Australia</option>
+          <option>Switzerland</option>
+          <option>Japan</option>
+          <option>South Korea</option>
         </select>
+        <button class="btn btn-green" onclick="enrichApolloBuyers()">⚡ Enrich Live Contacts (Apollo.io)</button>
       </div>
+      <div style="background:#f8fafc;border:1px solid #cbd5e1;border-radius:10px;padding:12px 14px;margin-bottom:14px;">
+        <div style="font-size:12.5px;font-weight:700;color:var(--navy);margin-bottom:8px;">🔎 1-Click Live Overseas Buyer Discovery for Current HSN &amp; Country:</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn btn-outline btn-sm" onclick="openBuyerDiscovery('importyeti')">🚢 ImportYeti (Free US Customs Importers)</button>
+          <button class="btn btn-outline btn-sm" onclick="openBuyerDiscovery('volza')">📦 Volza Global Importers by HSN</button>
+          <button class="btn btn-outline btn-sm" onclick="openBuyerDiscovery('linkedin')">💼 LinkedIn Procurement Managers</button>
+          <button class="btn btn-outline btn-sm" onclick="openBuyerDiscovery('indiantradeportal')">🇮🇳 Indian Trade Portal (GOI Tariffs &amp; Buyers)</button>
+        </div>
+      </div>
+      <div id="apolloBanner" class="hidden" style="background:#fefce8;border:1px solid #facc15;padding:10px 12px;border-radius:10px;margin-bottom:12px;font-size:12.5px;"></div>
       <div id="buyerCards" class="cards"></div>
     </section>
 
@@ -224,8 +266,12 @@
     <!-- TAB 5: IEFC ADMIN & BULK BUYER CSV UPLOAD -->
     <section id="tab-admin" class="panel hidden">
       <h2>IEFC Admin — Bulk Upload Foreign Buyer Leads (Volza / Eximpedia / Embassy CSV)</h2>
-      <p class="sub">Paste CSV lines (<code>Company, Country, City, HSN, ProductNeed, FTA_Code, ContactName, Email</code>) to instantly publish verified foreign buyers to all IIA members.</p>
-      <textarea id="bulkCsv" class="full" style="width:100%;min-height:110px;margin-bottom:10px;" placeholder="Dubai Industrial Trading LLC, United Arab Emirates, Dubai, 3919, BOPP &amp; Cloth Adhesive Tapes, UAE_CEPA, Ahmed Hassan, purchase@dubaitrading.ae"></textarea>
+      <p class="sub">Upload a <code>.csv</code> file or paste CSV lines (<code>Company, Country, City, HSN, ProductNeed, FTA_Code, ContactName, Email</code>) to instantly publish verified foreign buyers to all IIA members.</p>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:10px;">
+        <input type="file" id="csvFileInput" accept=".csv,.txt" onchange="loadCsvFile(event)" style="padding:7px;border:1px solid #cbd5e1;border-radius:8px;background:#fff;font-size:12.5px;" />
+        <button class="btn btn-outline btn-sm" onclick="downloadSampleCsv()">⬇️ Download Sample CSV Template</button>
+      </div>
+      <textarea id="bulkCsv" class="full" style="width:100%;min-height:110px;margin-bottom:10px;" placeholder="Dubai Industrial Trading LLC, United Arab Emirates, Dubai, 6402, Rubber &amp; EVA Sports Footwear, UAE_CEPA, Ahmed Hassan, purchase@dubaitrading.ae"></textarea>
       <button class="btn btn-primary" onclick="uploadBulkBuyers()">⬆️ Upload Buyers to Live Directory</button>
 
       <h3 style="margin-top:22px;color:var(--navy);font-size:15px;">Submitted IIA Certificate of Origin (COO) Requests</h3>
@@ -234,6 +280,29 @@
         <tbody id="cooTableBody"></tbody>
       </table>
     </section>
+  </div>
+
+  <!-- MEMBER WHATSAPP OTP LOGIN MODAL -->
+  <div class="modal-bg" id="otpModal">
+    <div class="modal" style="max-width:440px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+        <h3 style="color:var(--navy);">🔐 IIA Member WhatsApp OTP Login</h3>
+        <button class="btn btn-outline btn-sm" onclick="document.getElementById('otpModal').classList.remove('open')">Close</button>
+      </div>
+      <p style="font-size:12.5px;color:var(--muted);margin-bottom:12px;">Receive a 4-digit OTP on WhatsApp from <strong>IIA Official (+91 86018 55549)</strong> to unlock member export tools &amp; COO submissions.</p>
+      <div id="otpStep1">
+        <label style="font-size:12px;font-weight:700;">10-Digit Indian Mobile Number</label>
+        <input id="otpPhone" type="tel" maxlength="10" placeholder="e.g., 9839012345" style="width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:8px;margin:6px 0 10px;" />
+        <button class="btn btn-green" style="width:100%;" onclick="requestMemberOtp()">💬 Send WhatsApp OTP</button>
+      </div>
+      <div id="otpStep2" class="hidden" style="margin-top:10px;">
+        <div id="otpStatusMsg" style="font-size:12.5px;background:#ecfdf5;border:1px solid #86efac;padding:8px 10px;border-radius:8px;margin-bottom:10px;color:#14532d;"></div>
+        <label style="font-size:12px;font-weight:700;">Enter 4-Digit OTP</label>
+        <input id="otpCode" type="text" maxlength="6" placeholder="Enter OTP" style="width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:8px;margin:6px 0 10px;" />
+        <button class="btn btn-primary" style="width:100%;" onclick="verifyMemberOtp()">✅ Verify &amp; Sign In</button>
+      </div>
+      <div id="otpError" style="color:#b91c1c;font-size:12.5px;margin-top:8px;"></div>
+    </div>
   </div>
 
   <!-- PITCH MODAL -->
@@ -370,6 +439,10 @@
               <div>✅ <strong>UN Comtrade Live India Exports — HSN ${q}${titlePart} (${d.period || '2024'}):</strong> Total India Exports: <strong>$${(d.totalIndiaExportUsdM || 0).toLocaleString()}M</strong> across <strong>${d.totalPartners || d.liveRows.length}</strong> destination countries.</div>
               <span class="pill pill-green">${d.source || 'Live UN Comtrade API'}</span>
             </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+              <button class="btn btn-saffron btn-sm" onclick="jumpToFta('${q}')">🌍 Calculate FTA Duty Savings for HSN ${q}</button>
+              <button class="btn btn-primary btn-sm" onclick="jumpToBuyers('${q}')">🎯 Find Real Foreign Buyers for HSN ${q}</button>
+            </div>
             <div style="overflow-x:auto;background:#fff;border-radius:10px;border:1px solid #e2e8f0;">
               <table>
                 <thead><tr><th>Rank</th><th>Importing Country</th><th>India Exports (USD)</th><th>Share</th><th>Volume</th><th>India FTA</th></tr></thead>
@@ -394,10 +467,13 @@
     }
 
     function runFtaCalc() {
-      const hsn = document.getElementById('calcHsn').value;
+      const customRaw = (document.getElementById('calcCustomHsn')?.value || '').replace(/\D/g, '').slice(0, 6);
+      const selectedHsn = document.getElementById('calcHsn').value;
+      const hsn = customRaw.length >= 4 ? customRaw : selectedHsn;
       const ftaCode = document.getElementById('calcFta').value;
       const fob = Math.max(100, Number(document.getElementById('calcFob').value) || 50000);
-      const item = hsnCatalog.find(h => h.hsn === hsn) || hsnCatalog[0];
+      const matched = hsnCatalog.find(h => h.hsn === hsn.slice(0, 4));
+      const item = matched || { hsn, title: `Custom Export Product (HSN ${hsn})`, rodtepPct: 1.5, drawbackPct: 1.8, ftaRates: {} };
       const fta = ftas.find(f => f.code === ftaCode) || ftas[0];
       const rate = (item.ftaRates && item.ftaRates[fta.code]) || { mfnDuty: 5.0, ftaDuty: 0.0, rule: fta.rulesOfOrigin };
 
@@ -408,9 +484,10 @@
 
       document.getElementById('calcResultBox').innerHTML = `
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-          <strong style="color:var(--navy);font-size:15px;">${fta.name} — HSN ${item.hsn}</strong>
+          <strong style="color:var(--navy);font-size:15px;">${fta.name} — HSN ${hsn}${matched ? '' : ' (Custom)'}</strong>
           <span class="pill pill-green">FTA Duty: ${rate.ftaDuty}%</span>
         </div>
+        <div style="font-size:12px;color:var(--muted);margin-bottom:8px;">${item.title}</div>
         <div class="calc-row"><span>Normal (MFN) Import Duty (Non-FTA)</span><strong>${rate.mfnDuty}%</strong></div>
         <div class="calc-row"><span>India Preferential FTA Duty</span><strong style="color:#16a34a;">${rate.ftaDuty}%</strong></div>
         <div class="calc-row"><span>Buyer Import Duty Saved on $${fob.toLocaleString()}</span><strong>$${dutySaved.toLocaleString(undefined,{maximumFractionDigits:0})}</strong></div>
@@ -422,7 +499,14 @@
     }
 
     function jumpToFta(hsn) {
-      document.getElementById('calcHsn').value = hsn;
+      const h4 = String(hsn).replace(/\D/g, '').slice(0, 4);
+      const inList = hsnCatalog.some(h => h.hsn === h4);
+      if (inList) {
+        document.getElementById('calcHsn').value = h4;
+        if (document.getElementById('calcCustomHsn')) document.getElementById('calcCustomHsn').value = '';
+      } else if (document.getElementById('calcCustomHsn')) {
+        document.getElementById('calcCustomHsn').value = String(hsn).replace(/\D/g, '').slice(0, 6);
+      }
       switchTab('fta', document.querySelectorAll('.tab')[1]);
     }
     function jumpToBuyers(hsn) {
@@ -544,10 +628,179 @@
       `).join('') || '<tr><td colspan="8" style="color:var(--muted);">No COO requests submitted yet.</td></tr>';
     }
 
+    function openBuyerDiscovery(provider) {
+      const q = (document.getElementById('buyerSearch').value || document.getElementById('hsnSearch').value || '6402').trim();
+      const country = document.getElementById('buyerCountry').value || 'United Arab Emirates';
+      const hsnDigits = q.replace(/\D/g, '').slice(0, 6);
+      const matched = hsnCatalog.find(h => h.hsn === hsnDigits.slice(0, 4));
+      const keyword = matched ? matched.title.split(',')[0] : (q || 'industrial goods');
+      let url = '';
+      if (provider === 'importyeti') {
+        url = `https://www.importyeti.com/search?q=${encodeURIComponent(hsnDigits || keyword)}`;
+      } else if (provider === 'volza') {
+        url = `https://www.volza.com/p/${encodeURIComponent(hsnDigits || keyword)}/buyers/`;
+      } else if (provider === 'linkedin') {
+        url = `https://www.linkedin.com/search/results/people/?keywords=${encodeURIComponent(`"Procurement Manager" OR "Import Manager" ${keyword} ${country}`)}`;
+      } else {
+        url = `https://www.indiantradeportal.in/`;
+      }
+      window.open(url, '_blank', 'noopener');
+    }
+
+    async function enrichApolloBuyers() {
+      const q = (document.getElementById('buyerSearch').value || document.getElementById('hsnSearch').value || '6402').trim();
+      const country = document.getElementById('buyerCountry').value || 'United Arab Emirates';
+      const box = document.getElementById('apolloBanner');
+      box.classList.remove('hidden');
+      box.innerHTML = `⏳ Querying <strong>Apollo.io Live Enrichment</strong> for Procurement &amp; Import Managers in <strong>${country}</strong> (${q})...`;
+      if (!isHttp) {
+        box.innerHTML = `ℹ️ Open the live portal at <strong>https://iia-export-connect.onrender.com</strong> to run live Apollo.io contact enrichment.`;
+        return;
+      }
+      try {
+        const res = await fetch('/api/buyers/enrich-apollo', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ hsn: q.replace(/\D/g, ''), product: q, country })
+        });
+        const d = await res.json();
+        if (d.ok && d.buyers && d.buyers.length) {
+          buyers = [...d.buyers, ...buyers];
+          renderBuyers();
+          renderHsnCards();
+          box.innerHTML = `✅ Added <strong>${d.buyers.length} live Apollo.io buyer contacts</strong> for <strong>${q}</strong> in <strong>${country}</strong>!`;
+        } else {
+          box.innerHTML = `ℹ️ ${d.message || 'No live leads returned.'}`;
+        }
+      } catch (e) {
+        box.innerHTML = `ℹ️ Could not reach Apollo enrichment endpoint. Use the 1-Click ImportYeti / Volza / LinkedIn discovery buttons above.`;
+      }
+    }
+
+    function loadCsvFile(e) {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const text = String(reader.result || '').trim();
+        const lines = text.split(/\r?\n/).filter((l, i) => !(i === 0 && l.toLowerCase().includes('company') && l.toLowerCase().includes('hsn')));
+        document.getElementById('bulkCsv').value = lines.join('\n');
+      };
+      reader.readAsText(file);
+    }
+
+    function downloadSampleCsv() {
+      const sample = [
+        'Company,Country,City,HSN,ProductNeed,FTA_Code,ContactName,Email',
+        'Al-Futtaim Footwear Trading LLC,United Arab Emirates,Dubai,6402,EVA/PU Rubber Sports Footwear & Sandals,UAE_CEPA,Khalid Al-Suwaidi,buying@alfuttaim-example.ae',
+        'Pacific Hardware Imports Pty Ltd,Australia,Melbourne,7318,Stainless Steel Bolts & Industrial Fasteners,AUS_ECTA,Mark Wilson,procurement@pacifichardware-example.com.au'
+      ].join('\n');
+      const blob = new Blob([sample], { type: 'text/csv' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'iia-export-connect-buyers-template.csv';
+      a.click();
+    }
+
+    let memberPhone = localStorage.getItem('iia_exp_member_phone') || '';
+    function updateAuthUi() {
+      const btn = document.getElementById('memberAuthBtn');
+      if (!btn) return;
+      if (memberPhone) {
+        btn.textContent = `✅ +91 ${memberPhone} (Sign Out)`;
+        btn.className = 'btn btn-green btn-sm';
+        btn.onclick = () => {
+          localStorage.removeItem('iia_exp_member_phone');
+          memberPhone = '';
+          updateAuthUi();
+        };
+      } else {
+        btn.textContent = '🔐 Member WhatsApp OTP Login';
+        btn.className = 'btn btn-saffron btn-sm';
+        btn.onclick = openOtpModal;
+      }
+    }
+
+    function openOtpModal() {
+      document.getElementById('otpError').textContent = '';
+      document.getElementById('otpStep2').classList.add('hidden');
+      document.getElementById('otpModal').classList.add('open');
+    }
+
+    async function requestMemberOtp() {
+      const phone = (document.getElementById('otpPhone').value || '').replace(/\D/g, '').slice(-10);
+      const err = document.getElementById('otpError');
+      err.textContent = '';
+      if (phone.length !== 10) { err.textContent = 'Please enter a valid 10-digit Indian mobile number.'; return; }
+      try {
+        const r = await fetch('/api/auth/request-otp', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ phone })
+        });
+        const d = await r.json();
+        if (!r.ok) { err.textContent = d.error || 'Could not send OTP.'; return; }
+        document.getElementById('otpStatusMsg').textContent = d.message || 'OTP sent!';
+        document.getElementById('otpStep2').classList.remove('hidden');
+        if (d.previewOtp) document.getElementById('otpCode').value = d.previewOtp;
+      } catch (e) {
+        err.textContent = 'Server unreachable. Please try on https://iia-export-connect.onrender.com';
+      }
+    }
+
+    async function verifyMemberOtp() {
+      const phone = (document.getElementById('otpPhone').value || '').replace(/\D/g, '').slice(-10);
+      const otp = (document.getElementById('otpCode').value || '').trim();
+      const err = document.getElementById('otpError');
+      err.textContent = '';
+      try {
+        const r = await fetch('/api/auth/verify-otp', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ phone, otp })
+        });
+        const d = await r.json();
+        if (!r.ok) { err.textContent = d.error || 'Invalid OTP.'; return; }
+        memberPhone = d.phone;
+        localStorage.setItem('iia_exp_member_phone', memberPhone);
+        updateAuthUi();
+        document.getElementById('otpModal').classList.remove('open');
+      } catch (e) {
+        err.textContent = 'Verification failed.';
+      }
+    }
+
+    async function hydrateFromServer() {
+      if (!isHttp) return;
+      try {
+        const [catRes, buyRes, cooRes] = await Promise.all([
+          fetch('/api/catalog').then(r => r.ok ? r.json() : null),
+          fetch('/api/buyers').then(r => r.ok ? r.json() : null),
+          fetch('/api/coo').then(r => r.ok ? r.json() : null)
+        ]);
+        if (catRes && catRes.hsnCatalog && catRes.hsnCatalog.length) {
+          ftas = catRes.ftas || ftas;
+          hsnCatalog = catRes.hsnCatalog;
+          initSelectors();
+        }
+        if (buyRes && buyRes.buyers && buyRes.buyers.length) {
+          buyers = buyRes.buyers;
+          renderBuyers();
+        }
+        if (cooRes && Array.isArray(cooRes.requests) && cooRes.requests.length) {
+          cooRequests = cooRes.requests;
+        }
+        renderHsnCards();
+        runFtaCalc();
+      } catch (_) {}
+    }
+
     initSelectors();
     renderHsnCards();
     runFtaCalc();
     renderBuyers();
+    updateAuthUi();
+    hydrateFromServer();
   </script>
 </body>
 </html>

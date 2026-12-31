@@ -87,6 +87,7 @@ app.get('/api/health', (req, res) => {
     ok: true,
     app: 'IIA Export Connect (IEFC) API',
     twilioConfigured: Boolean(process.env.TWILIO_ACCOUNT_SID && process.env.TWILIO_AUTH_TOKEN),
+    apolloConfigured: Boolean(process.env.APOLLO_API_KEY),
     hsnCount: CATALOG.hsnCatalog.length,
     ftaCount: CATALOG.ftas.length
   });
@@ -408,6 +409,53 @@ app.post('/api/admin/buyers/bulk', (req, res) => {
   }));
   writeJson(BUYERS_FILE, [...stamped, ...existing]);
   res.json({ ok: true, added: stamped.length });
+});
+
+// Apollo.io Live Foreign Buyer Contact Enrichment (optional APOLLO_API_KEY)
+app.post('/api/buyers/enrich-apollo', async (req, res) => {
+  const apiKey = process.env.APOLLO_API_KEY;
+  const { hsn = '', product = '', country = 'United Arab Emirates' } = req.body || {};
+  if (!apiKey) {
+    return res.json({
+      ok: false,
+      configured: false,
+      message: 'Apollo.io API key not configured yet on Render. Add APOLLO_API_KEY in Render Environment Variables to enable 1-click verified procurement email enrichment, or use the direct ImportYeti / Volza / LinkedIn Buyer Discovery buttons below.'
+    });
+  }
+  try {
+    const r = await fetch('https://api.apollo.io/v1/mixed_people/search', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-cache', 'X-Api-Key': apiKey },
+      body: JSON.stringify({
+        q_keywords: `${product || 'import'} ${hsn}`.trim(),
+        person_titles: ['Procurement Manager', 'Import Manager', 'Head of Sourcing', 'Purchasing Director', 'Buyer'],
+        organization_locations: [country],
+        page: 1,
+        per_page: 8
+      }),
+      signal: AbortSignal.timeout(12000)
+    });
+    if (!r.ok) return res.status(502).json({ ok: false, configured: true, message: `Apollo API returned HTTP ${r.status}` });
+    const data = await r.json();
+    const leads = (data.people || []).map((p, idx) => ({
+      id: `APOLLO-${Date.now()}-${idx}`,
+      company: p.organization?.name || 'Overseas Importer',
+      country,
+      city: p.city || p.organization?.city || '',
+      hsn: String(hsn || '').replace(/\D/g, '').slice(0, 8) || 'Export',
+      productNeed: product || `HSN ${hsn} Imports`,
+      fta: country === 'United Arab Emirates' ? 'UAE_CEPA' : country === 'Australia' ? 'AUS_ECTA' : 'EFTA_TEPA',
+      annualImportUsd: 'Apollo Verified Lead',
+      contactName: `${p.name || 'Procurement Lead'}${p.title ? ' (' + p.title + ')' : ''}`,
+      email: p.email || '',
+      linkedin: p.linkedin_url || '',
+      source: 'Apollo.io Live Enrichment',
+      verified: true
+    }));
+    return res.json({ ok: true, configured: true, count: leads.length, buyers: leads });
+  } catch (e) {
+    return res.status(500).json({ ok: false, configured: true, message: e.message || 'Apollo enrichment failed' });
+  }
 });
 
 // IIA Certificate of Origin (COO) Requests

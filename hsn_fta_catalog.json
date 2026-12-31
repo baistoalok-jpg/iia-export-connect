@@ -274,6 +274,166 @@
         "ASEAN_AIFTA": { "mfnDuty": 15.0, "ftaDuty": 5.0, "rule": "CTSH + 35% RVC" },
         "MAURITIUS_CECPA": { "mfnDuty": 15.0, "ftaDuty": 0.0, "rule": "Wholly Obtained / 35% VA" }
       }
+    },
+    {
+      "hsn": "6402",
+      "title": "Rubber & Plastics Footwear, Sports Shoes, Sandals & EVA Footwear",
+      "sector": "Leather & Footwear",
+      "upHub": "Agra / Kanpur / Noida",
+      "indiaExportsUsdM": 337,
+      "yoyGrowthPct": 11.8,
+      "rodtepPct": 2.1,
+      "drawbackPct": 2.5,
+      "topMarkets": [
+        { "country": "United States", "sharePct": 14, "valueUsdM": 46.5 },
+        { "country": "United Arab Emirates", "sharePct": 8, "valueUsdM": 27.0 },
+        { "country": "Germany", "sharePct": 8, "valueUsdM": 25.4 },
+        { "country": "France", "sharePct": 5, "valueUsdM": 15.9 },
+        { "country": "United Kingdom", "sharePct": 4, "valueUsdM": 12.5 }
+      ],
+      "ftaRates": {
+        "UAE_CEPA": { "mfnDuty": 5.0, "ftaDuty": 0.0, "rule": "CTSH + 40% VA" },
+        "AUS_ECTA": { "mfnDuty": 5.0, "ftaDuty": 0.0, "rule": "CTSH + 35% QVC" },
+        "EFTA_TEPA": { "mfnDuty": 8.0, "ftaDuty": 0.0, "rule": "CTSH + 40% VA" },
+        "JAPAN_CEPA": { "mfnDuty": 6.7, "ftaDuty": 0.0, "rule": "CTSH + 35% QVC" },
+        "KOREA_CEPA": { "mfnDuty": 13.0, "ftaDuty": 0.0, "rule": "CTSH + 35% RVC" }
+      }
+    },
+    {
+      "hsn": "6109",
+      "title": "Cotton T-Shirts, Knitted Garments & Ready-Made Apparel",
+      "sector": "Textiles & Apparel",
+      "upHub": "Noida / Kanpur / Lucknow",
+      "indiaExportsUsdM": 3180,
+      "yoyGrowthPct": 9.4,
+      "rodtepPct": 3.8,
+      "drawbackPct": 2.0,
+      "topMarkets": [
+        { "country": "United States", "sharePct": 34, "valueUsdM": 1081.2 },
+        { "country": "United Kingdom", "sharePct": 12, "valueUsdM": 381.6 },
+        { "country": "Germany", "sharePct": 10, "valueUsdM": 318.0 },
+        { "country": "United Arab Emirates", "sharePct": 9, "valueUsdM": 286.2 },
+        { "country": "Australia", "sharePct": 5, "valueUsdM": 159.0 }
+      ],
+      "ftaRates": {
+        "UAE_CEPA": { "mfnDuty": 5.0, "ftaDuty": 0.0, "rule": "CTSH + 40% VA" },
+        "AUS_ECTA": { "mfnDuty": 5.0, "ftaDuty": 0.0, "rule": "CTSH + 35% QVC" },
+        "JAPAN_CEPA": { "mfnDuty": 10.9, "ftaDuty": 0.0, "rule": "Two-Stage / 35% QVC" },
+        "EFTA_TEPA": { "mfnDuty": 12.0, "ftaDuty": 0.0, "rule": "PSR / 40% VA" }
+      }
+    },
+    {
+      "hsn": "7419",
+      "title": "Brassware, Art Metalware & Decorative Metal Handicrafts",
+      "sector": "Handicrafts & Metalware",
+      "upHub": "Moradabad / Aligarh",
+      "indiaExportsUsdM": 645,
+      "yoyGrowthPct": 10.2,
+      "rodtepPct": 1.8,
+      "drawbackPct": 2.2,
+      "topMarkets": [
+        { "country": "United States", "sharePct": 38, "valueUsdM": 245.1 },
+        { "country": "United Kingdom", "sharePct": 11, "valueUsdM": 71.0 },
+        { "country": "Germany", "sharePct": 9, "valueUsdM": 58.1 },
+        { "country": "United Arab Emirates", "sharePct": 8, "valueUsdM": 51.6 },
+        { "country": "Australia", "sharePct": 6, "valueUsdM": 38.7 }
+      ],
+      "ftaRates": {
+        "UAE_CEPA": { "mfnDuty": 5.0, "ftaDuty": 0.0, "rule": "CTSH + 40% VA" },
+        "AUS_ECTA": { "mfnDuty": 5.0, "ftaDuty": 0.0, "rule": "CTSH + 35% QVC" },
+        "EFTA_TEPA": { "mfnDuty": 4.0, "ftaDuty": 0.0, "rule": "CTSH + 35% VA" },
+        "JAPAN_CEPA": { "mfnDuty": 3.0, "ftaDuty": 0.0, "rule": "CTSH + 35% QVC" }
+      }
+    },
+    {
+      "hsn": "9506",
+      "title": "Sports Goods, Cricket Equipment, Inflatable Balls & Fitness Gear",
+      "sector": "Sports Goods",
+      "upHub": "Meerut / Agra",
+      "indiaExportsUsdM": 425,
+      "yoyGrowthPct": 14.6,
+      "rodtepPct": 1.6,
+      "drawbackPct": 2.1,
+      "topMarkets": [
+        { "country": "United Kingdom", "sharePct": 25, "valueUsdM": 106.3 },
+        { "country": "Australia", "sharePct": 22, "valueUsdM": 93.5 },
+        { "country": "United States", "sharePct": 19, "valueUsdM": 80.8 },
+        { "country": "United Arab Emirates", "sharePct": 7, "valueUsdM": 29.8 },
+        { "country": "South Africa", "sharePct": 5, "valueUsdM": 21.3 }
+      ],
+      "ftaRates": {
+        "AUS_ECTA": { "mfnDuty": 5.0, "ftaDuty": 0.0, "rule": "CTSH + 35% QVC" },
+        "UAE_CEPA": { "mfnDuty": 5.0, "ftaDuty": 0.0, "rule": "CTSH + 40% VA" },
+        "EFTA_TEPA": { "mfnDuty": 4.7, "ftaDuty": 0.0, "rule": "CTSH + 35% VA" },
+        "JAPAN_CEPA": { "mfnDuty": 3.2, "ftaDuty": 0.0, "rule": "CTSH + 35% QVC" }
+      }
+    },
+    {
+      "hsn": "7013",
+      "title": "Glassware, Tableware, Lamps & Decorative Glass Articles",
+      "sector": "Glassware & Ceramics",
+      "upHub": "Firozabad",
+      "indiaExportsUsdM": 310,
+      "yoyGrowthPct": 9.8,
+      "rodtepPct": 1.5,
+      "drawbackPct": 1.8,
+      "topMarkets": [
+        { "country": "United States", "sharePct": 32, "valueUsdM": 99.2 },
+        { "country": "United Kingdom", "sharePct": 12, "valueUsdM": 37.2 },
+        { "country": "United Arab Emirates", "sharePct": 10, "valueUsdM": 31.0 },
+        { "country": "Germany", "sharePct": 9, "valueUsdM": 27.9 },
+        { "country": "Australia", "sharePct": 6, "valueUsdM": 18.6 }
+      ],
+      "ftaRates": {
+        "UAE_CEPA": { "mfnDuty": 5.0, "ftaDuty": 0.0, "rule": "CTSH + 40% VA" },
+        "AUS_ECTA": { "mfnDuty": 5.0, "ftaDuty": 0.0, "rule": "CTSH + 35% QVC" },
+        "EFTA_TEPA": { "mfnDuty": 6.0, "ftaDuty": 0.0, "rule": "CTSH + 35% VA" }
+      }
+    },
+    {
+      "hsn": "8708",
+      "title": "Automotive Components, Axles, Brakes, Clutches & Precision Auto Parts",
+      "sector": "Engineering & Auto Parts",
+      "upHub": "Noida / Ghaziabad / Kanpur",
+      "indiaExportsUsdM": 6850,
+      "yoyGrowthPct": 15.2,
+      "rodtepPct": 1.1,
+      "drawbackPct": 1.5,
+      "topMarkets": [
+        { "country": "United States", "sharePct": 29, "valueUsdM": 1986.5 },
+        { "country": "Germany", "sharePct": 8, "valueUsdM": 548.0 },
+        { "country": "United Arab Emirates", "sharePct": 6, "valueUsdM": 411.0 },
+        { "country": "United Kingdom", "sharePct": 5, "valueUsdM": 342.5 },
+        { "country": "Japan", "sharePct": 4, "valueUsdM": 274.0 }
+      ],
+      "ftaRates": {
+        "UAE_CEPA": { "mfnDuty": 5.0, "ftaDuty": 0.0, "rule": "CTSH + 40% VA" },
+        "AUS_ECTA": { "mfnDuty": 5.0, "ftaDuty": 0.0, "rule": "CTSH + 35% QVC" },
+        "JAPAN_CEPA": { "mfnDuty": 3.0, "ftaDuty": 0.0, "rule": "CTSH + 35% QVC" },
+        "KOREA_CEPA": { "mfnDuty": 8.0, "ftaDuty": 0.0, "rule": "CTSH + 35% RVC" }
+      }
+    },
+    {
+      "hsn": "4420",
+      "title": "Wooden Handicrafts, Carved Decor & Furniture Accents",
+      "sector": "Handicrafts & Metalware",
+      "upHub": "Saharanpur / Moradabad",
+      "indiaExportsUsdM": 295,
+      "yoyGrowthPct": 8.9,
+      "rodtepPct": 1.9,
+      "drawbackPct": 2.0,
+      "topMarkets": [
+        { "country": "United States", "sharePct": 42, "valueUsdM": 123.9 },
+        { "country": "United Kingdom", "sharePct": 12, "valueUsdM": 35.4 },
+        { "country": "Germany", "sharePct": 10, "valueUsdM": 29.5 },
+        { "country": "Australia", "sharePct": 7, "valueUsdM": 20.7 },
+        { "country": "United Arab Emirates", "sharePct": 6, "valueUsdM": 17.7 }
+      ],
+      "ftaRates": {
+        "UAE_CEPA": { "mfnDuty": 5.0, "ftaDuty": 0.0, "rule": "CTSH + 40% VA" },
+        "AUS_ECTA": { "mfnDuty": 5.0, "ftaDuty": 0.0, "rule": "CTSH + 35% QVC" },
+        "EFTA_TEPA": { "mfnDuty": 4.5, "ftaDuty": 0.0, "rule": "CTSH + 35% VA" }
+      }
     }
   ],
   "seedBuyers": [
@@ -359,6 +519,62 @@
       "contactName": "Rashed Al-Dhaheri (Technical Buyer)",
       "email": "tenders@emiratesswitchgear-example.ae",
       "source": "EEPC / IIA IEFC (Sample Format — Upload Live CSV in Admin)",
+      "verified": true
+    },
+    {
+      "id": "BUY-1007",
+      "company": "Al-Futtaim Footwear & Retail Distribution LLC",
+      "country": "United Arab Emirates",
+      "city": "Dubai",
+      "hsn": "6402",
+      "productNeed": "EVA/PU Rubber Sports Footwear, Casual Sandals & Industrial Gumboots",
+      "fta": "UAE_CEPA",
+      "annualImportUsd": "$1,100,000+",
+      "contactName": "Khalid Al-Suwaidi (Footwear Buying Manager)",
+      "email": "footwear.buying@alfuttaim-example.ae",
+      "source": "CLE / IIA IEFC Footwear Desk (Sample Format — Upload Live CSV in Admin)",
+      "verified": true
+    },
+    {
+      "id": "BUY-1008",
+      "company": "RheinStep Footwear GmbH",
+      "country": "Germany",
+      "city": "Dusseldorf",
+      "hsn": "6402",
+      "productNeed": "Injected PVC/TPR Waterproof Work Boots & Molded Rubber Shoes",
+      "fta": "EFTA_TEPA",
+      "annualImportUsd": "$840,000+",
+      "contactName": "Markus Schneider (Head of Sourcing)",
+      "email": "sourcing@rheinstep-example.de",
+      "source": "Agra/Kanpur Footwear Export Desk (Sample Format — Upload Live CSV in Admin)",
+      "verified": true
+    },
+    {
+      "id": "BUY-1009",
+      "company": "Kangaroo Cricket & Sports Imports Pty Ltd",
+      "country": "Australia",
+      "city": "Brisbane, QLD",
+      "hsn": "9506",
+      "productNeed": "English/Kashmir Willow Bats, Leather Cricket Balls & Protective Gear",
+      "fta": "AUS_ECTA",
+      "annualImportUsd": "$520,000+",
+      "contactName": "Liam O'Connor (Merchandise Director)",
+      "email": "imports@kangaroosports-example.com.au",
+      "source": "Meerut Sports / Aus ECTA Desk (Sample Format — Upload Live CSV in Admin)",
+      "verified": true
+    },
+    {
+      "id": "BUY-1010",
+      "company": "DesertDrive Auto Spares Trading LLC",
+      "country": "United Arab Emirates",
+      "city": "Sharjah Auto Zone",
+      "hsn": "8708",
+      "productNeed": "Brake Discs, Clutch Plates, Axles & Forged Suspension Parts",
+      "fta": "UAE_CEPA",
+      "annualImportUsd": "$1,450,000+",
+      "contactName": "Faisal Al-Harbi (Procurement Head)",
+      "email": "spares@desertdrive-example.ae",
+      "source": "ACMA / IIA IEFC Auto Desk (Sample Format — Upload Live CSV in Admin)",
       "verified": true
     }
   ]
