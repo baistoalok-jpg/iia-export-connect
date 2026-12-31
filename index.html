@@ -212,9 +212,9 @@
       <h2>Real Foreign Buyer Discovery &amp; Verified Leads (By HSN &amp; FTA Country)</h2>
       <p class="sub">Filter IEFC buyer directory OR launch <strong>1-Click Real Buyer Discovery</strong> across US Customs (ImportYeti), Volza, LinkedIn Procurement Heads, Indian Trade Portal &amp; Apollo.io.</p>
       <div class="search-row">
-        <input id="buyerSearch" type="text" placeholder="Enter HSN (e.g. 6402, 3919, 4016, 8708) or product..." oninput="renderBuyers()" />
+        <input id="buyerSearch" type="text" placeholder="Enter HSN (e.g. 6402, 3919, 4016, 8708) or product (e.g. footwear, packaging, rubber)..." oninput="renderBuyers()" />
         <select id="buyerCountry" onchange="renderBuyers()">
-          <option value="">All Countries</option>
+          <option value="">All Top 15 Export Markets</option>
           <option>United Arab Emirates</option>
           <option>United States</option>
           <option>Germany</option>
@@ -223,8 +223,13 @@
           <option>Switzerland</option>
           <option>Japan</option>
           <option>South Korea</option>
+          <option>France</option>
+          <option>Netherlands</option>
+          <option>Singapore</option>
+          <option>Canada</option>
         </select>
-        <button class="btn btn-green" onclick="enrichApolloBuyers()">⚡ Enrich Live Contacts (Apollo.io)</button>
+        <button class="btn btn-primary" onclick="discoverLiveGlobalBuyers()">🌐 Search Real Global Buyers (Live)</button>
+        <button class="btn btn-green" onclick="enrichApolloBuyers()">⚡ Enrich Emails (Apollo.io)</button>
       </div>
       <div style="background:#f8fafc;border:1px solid #cbd5e1;border-radius:10px;padding:12px 14px;margin-bottom:14px;">
         <div style="font-size:12.5px;font-weight:700;color:var(--navy);margin-bottom:8px;">🔎 1-Click Live Overseas Buyer Discovery for Current HSN &amp; Country:</div>
@@ -522,6 +527,7 @@
     function jumpToBuyers(hsn) {
       document.getElementById('buyerSearch').value = hsn;
       switchTab('buyers', document.querySelectorAll('.tab')[2]);
+      if (isHttp) discoverLiveGlobalBuyers();
     }
     function prefillCooFromCalc() {
       document.getElementById('cooHsn').value = document.getElementById('calcHsn').value;
@@ -541,23 +547,61 @@
         const mC = !ctry || b.country === ctry;
         return mQ && mC;
       });
-      document.getElementById('buyerCards').innerHTML = list.map(b => `
+      document.getElementById('buyerCards').innerHTML = list.map(b => {
+        const isFta = b.fta && b.fta !== 'MFN';
+        const ftaLabel = isFta ? `${b.fta.replace('_', ' ')} (0% Duty)` : 'MFN Market';
+        const liUrl = `https://www.linkedin.com/search/results/people/?keywords=${encodeURIComponent(`"${b.company}" ("Procurement" OR "Import" OR "Buyer" OR "Sourcing")`)}`;
+        const webUrl = `https://www.google.com/search?q=${encodeURIComponent(`"${b.company}" ${b.country} official website contact procurement`)}`;
+        return `
         <div class="card">
-          <div style="display:flex;justify-content:space-between;align-items:center;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">
             <span class="pill pill-blue">HSN ${b.hsn}</span>
-            <span class="pill pill-green">${(b.fta || 'FTA').replace('_', ' ')} (0% Duty)</span>
+            <span class="pill ${isFta ? 'pill-green' : 'pill-amber'}">${ftaLabel}</span>
           </div>
           <h3>${b.company}</h3>
-          <div style="font-size:12.5px;color:var(--muted);">📍 ${b.city ? b.city + ', ' : ''}${b.country} • Est. Imports: <strong>${b.annualImportUsd}</strong></div>
-          <div style="font-size:12.5px;">📦 <strong>Sourcing:</strong> ${b.productNeed}</div>
-          <div style="font-size:12.5px;background:#f8fafc;padding:8px;border-radius:8px;border:1px dashed #cbd5e1;">
+          <div style="font-size:12.5px;color:var(--muted);">📍 ${b.city ? b.city + ', ' : ''}${b.country} • <strong>${b.annualImportUsd}</strong></div>
+          <div style="font-size:12.5px;">📦 <strong>Sector / Need:</strong> ${b.productNeed}</div>
+          <div style="font-size:12px;background:#f8fafc;padding:8px;border-radius:8px;border:1px dashed #cbd5e1;">
             👤 <strong>${b.contactName}</strong><br/>
-            📧 ${b.email || 'Contact via IEFC Desk'}<br/>
+            ${b.email ? `📧 ${b.email}<br/>` : ''}
             <span style="font-size:11px;color:var(--muted);">Source: ${b.source}</span>
           </div>
-          <button class="btn btn-saffron btn-sm" style="margin-top:auto;" onclick="openPitch('${b.id}')">✉️ Generate FTA Export Pitch Email</button>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:auto;">
+            <button class="btn btn-saffron btn-sm" style="flex:1;" onclick="openPitch('${b.id}')">✉️ FTA Pitch</button>
+            <a class="btn btn-outline btn-sm" href="${liUrl}" target="_blank" rel="noopener" style="text-decoration:none;">💼 LinkedIn</a>
+            <a class="btn btn-outline btn-sm" href="${webUrl}" target="_blank" rel="noopener" style="text-decoration:none;">🌐 Contact</a>
+          </div>
         </div>
-      `).join('') || '<p style="color:var(--muted);">No buyers matched this filter. Upload live buyer CSVs in the IEFC Admin tab!</p>';
+      `;
+      }).join('') || '<p style="color:var(--muted);">No local buyers matched this filter. Click <strong>🌐 Search Real Global Buyers (Live)</strong> above to pull verified overseas companies from the 2.5M+ GLEIF Global Registry!</p>';
+    }
+
+    async function discoverLiveGlobalBuyers() {
+      const q = (document.getElementById('buyerSearch').value || document.getElementById('hsnSearch').value || 'footwear').trim();
+      const country = document.getElementById('buyerCountry').value || '';
+      const box = document.getElementById('apolloBanner');
+      box.classList.remove('hidden');
+      box.innerHTML = `⏳ Searching <strong>2.5M+ Verified Global Companies (GLEIF Official Registry)</strong> for <strong>${q}</strong> in <strong>${country || 'Top 15 Export Markets'}</strong>...`;
+      if (!isHttp) {
+        box.innerHTML = `ℹ️ Open <strong>https://iia-export-connect.onrender.com</strong> to search live global buyer registries.`;
+        return;
+      }
+      try {
+        const res = await fetch(`/api/buyers/discover-live?q=${encodeURIComponent(q)}&country=${encodeURIComponent(country)}`);
+        const d = await res.json();
+        if (d.ok && d.buyers && d.buyers.length) {
+          const existingIds = new Set(buyers.map(x => x.id));
+          const fresh = d.buyers.filter(x => !existingIds.has(x.id));
+          buyers = [...fresh, ...buyers];
+          renderBuyers();
+          renderHsnCards();
+          box.innerHTML = `✅ Found <strong>${d.totalGlobal.toLocaleString()} active registered foreign companies</strong> matching <strong>"${d.keyword}"</strong> in <strong>${d.country}</strong>! Loaded <strong>${d.buyers.length} real verified companies</strong> below — click <strong>💼 LinkedIn</strong> or <strong>🌐 Contact</strong> on any company to reach their Procurement Head, or <strong>✉️ FTA Pitch</strong> to draft your email.`;
+        } else {
+          box.innerHTML = `ℹ️ No active overseas companies found for "${q}" in ${country || 'selected markets'}. Try a broader product keyword (e.g. <em>footwear</em>, <em>rubber</em>, <em>packaging</em>, <em>automotive</em>, <em>leather</em>, <em>apparel</em>) or set Country to "All Top 15 Export Markets".`;
+        }
+      } catch (e) {
+        box.innerHTML = `ℹ️ Could not reach live global buyer registry right now. Please try again in a few seconds.`;
+      }
     }
 
     let activePitchBuyer = null;

@@ -411,6 +411,101 @@ app.post('/api/admin/buyers/bulk', (req, res) => {
   res.json({ ok: true, added: stamped.length });
 });
 
+// Live Real Global Foreign Buyer Discovery via GLEIF Official Legal Entity Registry (2.5M+ verified global companies)
+const gleifCache = new Map();
+const COUNTRY_NAME_TO_ISO2 = {
+  'United Arab Emirates': 'AE', 'United States': 'US', 'Germany': 'DE', 'United Kingdom': 'GB',
+  'Australia': 'AU', 'Switzerland': 'CH', 'Japan': 'JP', 'South Korea': 'KR', 'France': 'FR',
+  'Netherlands': 'NL', 'Singapore': 'SG', 'Malaysia': 'MY', 'Canada': 'CA', 'Italy': 'IT',
+  'Spain': 'ES', 'Belgium': 'BE', 'Sweden': 'SE', 'Saudi Arabia': 'SA', 'Mauritius': 'MU',
+  'Norway': 'NO', 'Vietnam': 'VN', 'Thailand': 'TH', 'Indonesia': 'ID'
+};
+const ISO2_TO_COUNTRY = Object.fromEntries(Object.entries(COUNTRY_NAME_TO_ISO2).map(([k, v]) => [v, k]));
+const ISO2_TO_FTA = {
+  AE: 'UAE_CEPA', AU: 'AUS_ECTA', CH: 'EFTA_TEPA', NO: 'EFTA_TEPA', IS: 'EFTA_TEPA',
+  JP: 'JAPAN_CEPA', KR: 'KOREA_CEPA', MU: 'MAURITIUS_CECPA',
+  SG: 'ASEAN_AIFTA', MY: 'ASEAN_AIFTA', VN: 'ASEAN_AIFTA', TH: 'ASEAN_AIFTA', ID: 'ASEAN_AIFTA', PH: 'ASEAN_AIFTA'
+};
+const HSN_TO_BUYER_KEYWORD = {
+  '6402': 'footwear', '6403': 'footwear', '6404': 'footwear', '6405': 'footwear',
+  '3919': 'packaging', '4819': 'packaging', '3923': 'packaging',
+  '4016': 'rubber', '4011': 'rubber',
+  '4201': 'leather', '4202': 'leather', '4203': 'leather',
+  '7318': 'fasteners', '8708': 'automotive', '8537': 'electrical',
+  '5701': 'carpets', '6109': 'apparel', '6205': 'apparel',
+  '7419': 'metal', '9506': 'sports', '7013': 'glass', '4420': 'furniture', '2001': 'foods'
+};
+
+app.get('/api/buyers/discover-live', async (req, res) => {
+  const rawQ = String(req.query.q || 'footwear').trim();
+  const countryName = String(req.query.country || '').trim();
+  const hsnDigits = rawQ.replace(/\D/g, '').slice(0, 6);
+  const hsn4 = hsnDigits.slice(0, 4);
+
+  let keyword = rawQ;
+  if (hsn4 && HSN_TO_BUYER_KEYWORD[hsn4]) {
+    keyword = HSN_TO_BUYER_KEYWORD[hsn4];
+  } else if (hsn4) {
+    const cat = CATALOG.hsnCatalog.find((h) => h.hsn === hsn4);
+    keyword = cat ? cat.title.split(/[,&]/)[0].trim().split(/\s+/).slice(0, 2).join(' ') : rawQ;
+  }
+
+  const iso2 = COUNTRY_NAME_TO_ISO2[countryName] || '';
+  const cacheKey = `${keyword.toLowerCase()}|${iso2}`;
+  const cached = gleifCache.get(cacheKey);
+  if (cached && cached.expiresAt > Date.now()) {
+    return res.json(cached.payload);
+  }
+
+  const countryFilter = iso2
+    ? `&filter[entity.legalAddress.country]=${iso2}`
+    : `&filter[entity.legalAddress.country]=US,DE,GB,AU,AE,FR,NL,CH,JP,SG,CA,IT,ES,BE,SE`;
+
+  const url = `https://api.gleif.org/api/v1/lei-records?filter[fulltext]=${encodeURIComponent(keyword)}&filter[entity.status]=ACTIVE${countryFilter}&page[size]=25`;
+
+  try {
+    const r = await fetch(url, {
+      headers: { 'User-Agent': 'IIA-Export-Connect/1.0', Accept: 'application/vnd.api+json' },
+      signal: AbortSignal.timeout(12000)
+    });
+    if (!r.ok) return res.status(502).json({ ok: false, error: `GLEIF registry returned HTTP ${r.status}`, buyers: [] });
+    const json = await r.json();
+    const totalGlobal = json.meta?.pagination?.total || 0;
+    const buyers = (json.data || [])
+      .map((rec) => {
+        const e = rec.attributes?.entity || {};
+        const name = e.legalName?.name || '';
+        const addr = e.legalAddress || {};
+        const cCode = addr.country || '';
+        if (!name || cCode === 'IN' || /pension|trustee|fund|holding/i.test(name)) return null;
+        const cFull = ISO2_TO_COUNTRY[cCode] || cCode;
+        return {
+          id: `LEI-${rec.id}`,
+          lei: rec.id,
+          company: name,
+          country: cFull,
+          city: addr.city || '',
+          hsn: hsnDigits || 'Export',
+          productNeed: `${keyword} (${hsnDigits ? 'HSN ' + hsnDigits : 'Active Importer/Distributor'})`,
+          fta: ISO2_TO_FTA[cCode] || 'MFN',
+          annualImportUsd: 'Verified Active Entity (LEI)',
+          contactName: 'Procurement / Import Desk',
+          email: '',
+          source: `GLEIF Global Registry (LEI: ${rec.id})`,
+          verified: true,
+          liveRegistry: true
+        };
+      })
+      .filter(Boolean);
+
+    const payload = { ok: true, keyword, hsn: hsnDigits || null, country: countryName || 'Top 15 Export Markets', totalGlobal, count: buyers.length, buyers };
+    gleifCache.set(cacheKey, { payload, expiresAt: Date.now() + 6 * 60 * 60 * 1000 });
+    return res.json(payload);
+  } catch (e) {
+    return res.status(500).json({ ok: false, error: e.message || 'Live buyer discovery failed', buyers: [] });
+  }
+});
+
 // Apollo.io Live Foreign Buyer Contact Enrichment (optional APOLLO_API_KEY)
 app.post('/api/buyers/enrich-apollo', async (req, res) => {
   const apiKey = process.env.APOLLO_API_KEY;
