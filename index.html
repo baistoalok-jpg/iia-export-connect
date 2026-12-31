@@ -364,10 +364,11 @@
               <td>${r.ftaName ? `<span class="pill pill-green">${r.ftaName}</span>` : '<span class="pill pill-blue">MFN</span>'}</td>
             </tr>
           `).join('');
+          const titlePart = d.productTitle ? ` — ${d.productTitle}` : '';
           banner.innerHTML = `
             <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
-              <div>✅ <strong>UN Comtrade Live India Exports — HSN ${q} (${d.period || '2024'}):</strong> Total India Exports: <strong>$${(d.totalIndiaExportUsdM || 0).toLocaleString()}M</strong> across <strong>${d.totalPartners || d.liveRows.length}</strong> destination countries.</div>
-              <span class="pill pill-green">Live UN Comtrade API</span>
+              <div>✅ <strong>UN Comtrade Live India Exports — HSN ${q}${titlePart} (${d.period || '2024'}):</strong> Total India Exports: <strong>$${(d.totalIndiaExportUsdM || 0).toLocaleString()}M</strong> across <strong>${d.totalPartners || d.liveRows.length}</strong> destination countries.</div>
+              <span class="pill pill-green">${d.source || 'Live UN Comtrade API'}</span>
             </div>
             <div style="overflow-x:auto;background:#fff;border-radius:10px;border:1px solid #e2e8f0;">
               <table>

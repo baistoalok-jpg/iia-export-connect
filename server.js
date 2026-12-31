@@ -173,9 +173,102 @@ async function ensurePartnerMap() {
   } catch (_) {}
 }
 
+const COUNTRY_FTA_BY_NAME = {
+  'United Arab Emirates': 'UAE CEPA',
+  'Australia': 'Australia ECTA',
+  'Switzerland': 'EFTA TEPA', 'Norway': 'EFTA TEPA', 'Iceland': 'EFTA TEPA', 'Liechtenstein': 'EFTA TEPA',
+  'Japan': 'Japan CEPA',
+  'South Korea': 'South Korea CEPA',
+  'Mauritius': 'Mauritius CECPA',
+  'Singapore': 'ASEAN AIFTA', 'Malaysia': 'ASEAN AIFTA', 'Vietnam': 'ASEAN AIFTA', 'Thailand': 'ASEAN AIFTA',
+  'Indonesia': 'ASEAN AIFTA', 'Philippines': 'ASEAN AIFTA', 'Brunei': 'ASEAN AIFTA', 'Cambodia': 'ASEAN AIFTA',
+  'Laos': 'ASEAN AIFTA', 'Myanmar': 'ASEAN AIFTA', 'Burma': 'ASEAN AIFTA',
+  'Bangladesh': 'SAFTA', 'Sri Lanka': 'SAFTA', 'Nepal': 'SAFTA', 'Bhutan': 'SAFTA', 'Maldives': 'SAFTA'
+};
+
+function getHsSection(hsn) {
+  const ch = Number(String(hsn).slice(0, 2));
+  if (ch <= 5) return '01';
+  if (ch <= 14) return '02';
+  if (ch === 15) return '03';
+  if (ch <= 24) return '04';
+  if (ch <= 27) return '05';
+  if (ch <= 38) return '06';
+  if (ch <= 40) return '07';
+  if (ch <= 43) return '08';
+  if (ch <= 46) return '09';
+  if (ch <= 49) return '10';
+  if (ch <= 63) return '11';
+  if (ch <= 67) return '12';
+  if (ch <= 70) return '13';
+  if (ch === 71) return '14';
+  if (ch <= 83) return '15';
+  if (ch <= 85) return '16';
+  if (ch <= 89) return '17';
+  if (ch <= 92) return '18';
+  if (ch === 93) return '19';
+  if (ch <= 96) return '20';
+  return '21';
+}
+
+async function fetchOecComtrade(hsn) {
+  const clean = String(hsn).replace(/\D/g, '');
+  const level = clean.length >= 6 ? 'HS6' : 'HS4';
+  const code = clean.length >= 6 ? clean.slice(0, 6) : clean.slice(0, 4);
+  const oecCode = `${getHsSection(code)}${code}`;
+
+  for (const year of ['2024', '2023']) {
+    const url = `https://api-v2.oec.world/tesseract/data.jsonrecords?cube=trade_i_baci_a_22&drilldowns=Importer+Country,${level},Year&measures=Trade+Value,Quantity&Exporter+Country=asind&${level}=${oecCode}&Year=${year}`;
+    try {
+      const r = await fetch(url, {
+        headers: { 'User-Agent': 'IIA-Export-Connect/1.0', Accept: 'application/json' },
+        signal: AbortSignal.timeout(10000)
+      });
+      if (!r.ok) continue;
+      const json = await r.json();
+      const data = Array.isArray(json.data) ? json.data : [];
+      if (!data.length) continue;
+
+      const productTitle = data[0][level] || null;
+      const partners = data.filter((d) => Number(d['Trade Value']) > 0);
+      const totalVal = partners.reduce((s, d) => s + (Number(d['Trade Value']) || 0), 0);
+      const rows = partners
+        .sort((a, b) => (Number(b['Trade Value']) || 0) - (Number(a['Trade Value']) || 0))
+        .slice(0, 12)
+        .map((d) => {
+          const name = d['Importer Country'] || 'Unknown';
+          const val = Number(d['Trade Value']) || 0;
+          const qty = d['Quantity'] != null ? Number(d['Quantity']) : null;
+          return {
+            partnerCode: d['Importer Country ID'] || '',
+            partnerName: name,
+            ftaName: COUNTRY_FTA_BY_NAME[name] || null,
+            period: String(d.Year || year),
+            valueUsdM: Number((val / 1e6).toFixed(2)),
+            sharePct: totalVal > 0 ? Number(((val / totalVal) * 100).toFixed(1)) : null,
+            netWgtTonnes: qty != null ? Number(qty.toFixed(1)) : null
+          };
+        });
+      return {
+        hsn: code,
+        productTitle,
+        period: year,
+        totalPartners: partners.length,
+        totalIndiaExportUsdM: Number((totalVal / 1e6).toFixed(2)),
+        source: 'UN Comtrade BACI Live API',
+        liveRows: rows
+      };
+    } catch (_) {}
+  }
+  return null;
+}
+
 async function fetchComtradeYear(hsn, year) {
   const url = `https://comtradeapi.un.org/public/v1/preview/C/A/HS?reporterCode=699&period=${year}&cmdCode=${hsn}&flowCode=X&partner2Code=0&customsCode=C00&motCode=0`;
-  const r = await fetch(url, { signal: AbortSignal.timeout(12000) });
+  const r = await fetch(url, {
+    headers: { 'User-Agent': 'IIA-Export-Connect/1.0', Accept: 'application/json' },
+    signal: AbortSignal.timeout(8000)
+  });
   if (!r.ok) return null;
   const json = await r.json();
   return Array.isArray(json.data) ? json.data : [];
@@ -191,6 +284,16 @@ app.get('/api/comtrade/:hsn', async (req, res) => {
   }
 
   const localMatch = CATALOG.hsnCatalog.find((h) => hsn.startsWith(h.hsn) || h.hsn.startsWith(hsn));
+
+  // Primary: UN Comtrade BACI Live API (fast, covers all 5,000+ 4-digit & 6-digit HSN codes with 2024 data)
+  const oec = await fetchOecComtrade(hsn);
+  if (oec && oec.liveRows.length) {
+    const payload = { ...oec, localMatch: localMatch || null };
+    comtradeCache.set(hsn, { payload, expiresAt: Date.now() + 6 * 60 * 60 * 1000 });
+    return res.json(payload);
+  }
+
+  // Fallback: UN Comtrade Direct Preview API
   try {
     await ensurePartnerMap();
     let periodUsed = '2024';
