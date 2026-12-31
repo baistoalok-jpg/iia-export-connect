@@ -1,0 +1,13 @@
+services:
+  - type: web
+    name: iia-export-connect
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: TWILIO_WHATSAPP_FROM
+        value: whatsapp:+918601855549

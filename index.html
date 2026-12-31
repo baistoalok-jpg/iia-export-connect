@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IIA Export Connect (IEFC) — HSN Trade Data, India FTA Benefits &amp; Foreign Buyer Leads</title>
+  <style>
+    :root {
+      --navy: #0b2247;
+      --navy2: #163a70;
+      --saffron: #f59e0b;
+      --green: #16a34a;
+      --blue: #2563eb;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
+    body { background: var(--bg); color: var(--text); }
+
+    .topbar { background: #071630; color: #cbd5e1; font-size: 12px; padding: 7px 20px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+    .topbar strong { color: #fbbf24; }
+    header { background: var(--navy); color: #fff; padding: 14px 22px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; box-shadow: 0 3px 12px rgba(0,0,0,0.15); }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand img { height: 46px; background: #fff; padding: 4px 8px; border-radius: 8px; }
+    .brand h1 { font-size: 20px; letter-spacing: 0.3px; }
+    .brand h1 span { color: var(--saffron); }
+    .brand p { font-size: 12px; color: #cbd5e1; }
+    .badge-live { background: rgba(22,163,74,0.2); border: 1px solid #4ade80; color: #86efac; padding: 5px 12px; border-radius: 999px; font-size: 12px; font-weight: 700; }
+
+    .container { max-width: 1240px; margin: 20px auto; padding: 0 18px 48px; }
+    .tabs { display: flex; gap: 8px; margin-bottom: 18px; flex-wrap: wrap; }
+    .tab { padding: 10px 16px; border-radius: 9px; border: 1px solid var(--border); background: #fff; color: var(--muted); font-weight: 700; font-size: 13px; cursor: pointer; }
+    .tab.active { background: var(--navy); color: #fff; border-color: var(--navy); }
+
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px; margin-bottom: 18px; }
+    .kpi { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; }
+    .kpi span { font-size: 12px; color: var(--muted); font-weight: 600; }
+    .kpi strong { display: block; font-size: 24px; color: var(--navy); margin-top: 4px; }
+    .kpi.green strong { color: var(--green); }
+
+    .panel { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 20px; margin-bottom: 18px; box-shadow: 0 2px 10px rgba(15,23,42,0.04); }
+    .panel h2 { font-size: 17px; color: var(--navy); margin-bottom: 4px; }
+    .panel p.sub { font-size: 13px; color: var(--muted); margin-bottom: 14px; }
+
+    .search-row { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
+    .search-row input, .search-row select, textarea { padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 13.5px; background: #fff; }
+    .search-row input { flex: 1; min-width: 220px; }
+
+    .btn { padding: 10px 16px; border-radius: 8px; border: none; font-weight: 700; font-size: 13px; cursor: pointer; transition: 0.15s; }
+    .btn-primary { background: var(--blue); color: #fff; }
+    .btn-primary:hover { background: #1d4ed8; }
+    .btn-saffron { background: var(--saffron); color: #0f172a; }
+    .btn-green { background: var(--green); color: #fff; }
+    .btn-outline { background: #fff; color: var(--navy); border: 1.5px solid var(--navy); }
+    .btn-sm { padding: 6px 11px; font-size: 12px; }
+
+    .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 16px; }
+    .card { border: 1px solid var(--border); border-radius: 12px; padding: 16px; background: #fafcff; display: flex; flex-direction: column; gap: 8px; }
+    .card h3 { font-size: 15px; color: var(--navy); }
+    .pill { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 700; }
+    .pill-blue { background: #dbeafe; color: #1e40af; }
+    .pill-green { background: #dcfce7; color: #166534; }
+    .pill-amber { background: #fef3c7; color: #92400e; }
+
+    .split { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+    @media (max-width: 860px) { .split { grid-template-columns: 1fr; } }
+
+    .calc-result { background: linear-gradient(135deg, #ecfdf5, #eff6ff); border: 1.5px solid #16a34a; border-radius: 12px; padding: 18px; }
+    .calc-row { display: flex; justify-content: space-between; padding: 7px 0; border-bottom: 1px dashed #cbd5e1; font-size: 13.5px; }
+    .calc-row.total { border-bottom: none; font-size: 16px; font-weight: 800; color: #15803d; padding-top: 10px; }
+
+    table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 10px; }
+    th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--border); }
+    th { background: #f8fafc; color: var(--navy); font-weight: 700; }
+    .hidden { display: none !important; }
+
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .form-grid input, .form-grid select, .form-grid textarea { width: 100%; padding: 9px 11px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 13px; }
+    .full { grid-column: 1 / -1; }
+
+    .modal-bg { position: fixed; inset: 0; background: rgba(15,23,42,0.55); display: none; align-items: center; justify-content: center; z-index: 100; padding: 16px; }
+    .modal-bg.open { display: flex; }
+    .modal { background: #fff; border-radius: 14px; max-width: 600px; width: 100%; padding: 20px; box-shadow: 0 20px 40px rgba(0,0,0,0.25); }
+    .modal textarea { width: 100%; min-height: 210px; margin: 10px 0; font-family: inherit; line-height: 1.45; }
+  </style>
+</head>
+<body>
+
+  <div class="topbar">
+    <span>🇮🇳 <strong>Indian Industries Association (IIA)</strong> • Export Facilitation Centre (IEFC) — Phase 1 MVP</span>
+    <span>💬 IIA Official WhatsApp: <strong>+91 86018 55549</strong> • Official COO Issuing Agency</span>
+  </div>
+
+  <header>
+    <div class="brand">
+      <img src="https://iiaonline.in/content/img/IIA%20Logo%20PNG.png" alt="IIA Logo" onerror="this.style.display='none';" />
+      <div>
+        <h1>IIA EXPORT <span>CONNECT</span> (IEFC)</h1>
+        <p>HSN Export Intelligence • India FTA Duty-Savings Calculator • Verified Foreign Buyer Leads &amp; COO Desk</p>
+      </div>
+    </div>
+    <span class="badge-live">● 7 Active India FTAs Loaded</span>
+  </header>
+
+  <div class="container">
+    <div class="kpi-grid">
+      <div class="kpi"><span>Priority UP/India HSN Codes</span><strong id="kpiHsn">9</strong></div>
+      <div class="kpi"><span>India FTAs Mapped</span><strong id="kpiFta">7</strong></div>
+      <div class="kpi green"><span>Foreign Buyer Leads</span><strong id="kpiBuyers">6</strong></div>
+      <div class="kpi"><span>IIA COO Applications</span><strong id="kpiCoo">0</strong></div>
+    </div>
+
+    <div class="tabs">
+      <button class="tab active" onclick="switchTab('hsn', this)">🔍 HSN Export Data</button>
+      <button class="tab" onclick="switchTab('fta', this)">🌍 India FTA Duty Calculator</button>
+      <button class="tab" onclick="switchTab('buyers', this)">🎯 Foreign Buyer Leads</button>
+      <button class="tab" onclick="switchTab('coo', this)">📜 Apply IIA COO</button>
+      <button class="tab" onclick="switchTab('admin', this)">📊 IEFC Admin &amp; CSV Upload</button>
+    </div>
+
+    <!-- TAB 1: HSN EXPORT INTELLIGENCE -->
+    <section id="tab-hsn" class="panel">
+      <h2>Search India Export Data by HSN Code or Product</h2>
+      <p class="sub">Discover top importing countries, India's export volume, YoY growth, RoDTEP &amp; Duty Drawback incentives, and eligible India FTAs.</p>
+      <div class="search-row">
+        <input id="hsnSearch" type="text" placeholder="Enter 4/6-digit HSN or product (e.g., 3919, 4016, 4201, 6403, 7318, Tape, Rubber, Leather)..." oninput="renderHsnCards()" />
+        <select id="sectorFilter" onchange="renderHsnCards()">
+          <option value="">All UP/Kanpur Priority Sectors</option>
+          <option>Packaging &amp; Tapes</option>
+          <option>Rubber &amp; Polymers</option>
+          <option>Leather &amp; Saddlery</option>
+          <option>Leather &amp; Footwear</option>
+          <option>Engineering &amp; Auto Parts</option>
+          <option>Packaging &amp; Paper</option>
+          <option>Textiles &amp; Carpets</option>
+          <option>Electricals &amp; Machinery</option>
+          <option>Agro &amp; Food Processing</option>
+        </select>
+        <button class="btn btn-primary" onclick="lookupLiveComtrade()">🌐 Live UN Comtrade Lookup</button>
+      </div>
+      <div id="comtradeBanner" class="hidden" style="background:#eff6ff;border:1px solid #93c5fd;padding:12px;border-radius:10px;margin-bottom:14px;font-size:13px;"></div>
+      <div id="hsnCards" class="cards"></div>
+    </section>
+
+    <!-- TAB 2: INDIA FTA BENEFITS & DUTY CALCULATOR -->
+    <section id="tab-fta" class="panel hidden">
+      <h2>India FTA Duty-Savings &amp; Export Incentive Calculator</h2>
+      <p class="sub">Calculate exact tariff savings your foreign buyer gets under Government of India FTAs (UAE CEPA, Australia ECTA, EFTA TEPA, ASEAN, Japan, Korea, Mauritius).</p>
+      <div class="split">
+        <div class="form-grid" style="align-content:start;">
+          <div class="full">
+            <label style="font-size:12px;font-weight:700;">Select HSN Code / Product</label>
+            <select id="calcHsn" onchange="runFtaCalc()"></select>
+          </div>
+          <div class="full">
+            <label style="font-size:12px;font-weight:700;">Select India FTA / Destination Bloc</label>
+            <select id="calcFta" onchange="runFtaCalc()"></select>
+          </div>
+          <div class="full">
+            <label style="font-size:12px;font-weight:700;">Export Shipment FOB Value (USD $)</label>
+            <input id="calcFob" type="number" value="50000" oninput="runFtaCalc()" />
+          </div>
+          <div class="full" style="margin-top:8px;">
+            <button class="btn btn-saffron" style="width:100%" onclick="prefillCooFromCalc()">📜 Apply for IIA Certificate of Origin (COO) for This Shipment</button>
+          </div>
+        </div>
+
+        <div class="calc-result" id="calcResultBox"></div>
+      </div>
+
+      <h3 style="margin-top:22px;color:var(--navy);font-size:15px;">Active Government of India FTAs — Quick Reference</h3>
+      <table>
+        <thead><tr><th>FTA Name</th><th>Partner Countries</th><th>Status</th><th>Rules of Origin</th><th>Key MSME Benefit</th></tr></thead>
+        <tbody id="ftaTableBody"></tbody>
+      </table>
+    </section>
+
+    <!-- TAB 3: FOREIGN BUYER LEADS -->
+    <section id="tab-buyers" class="panel hidden">
+      <h2>Verified Foreign Buyer Leads (Filter by HSN &amp; FTA Country)</h2>
+      <p class="sub">Connect with overseas importers actively buying your HSN code. Use <strong>Generate FTA Pitch</strong> to pitch your 0% duty advantage immediately.</p>
+      <div class="search-row">
+        <input id="buyerSearch" type="text" placeholder="Filter by HSN (e.g. 3919, 4016, 6403) or product..." oninput="renderBuyers()" />
+        <select id="buyerCountry" onchange="renderBuyers()">
+          <option value="">All Countries</option>
+          <option>United Arab Emirates</option>
+          <option>Australia</option>
+          <option>Switzerland</option>
+          <option>United States</option>
+          <option>Germany</option>
+          <option>United Kingdom</option>
+        </select>
+      </div>
+      <div id="buyerCards" class="cards"></div>
+    </section>
+
+    <!-- TAB 4: IIA COO APPLICATION -->
+    <section id="tab-coo" class="panel hidden">
+      <h2>Apply for IIA Certificate of Origin (COO) — Preferential / Non-Preferential</h2>
+      <p class="sub">IIA is an authorized COO issuing agency. Submit your shipment details directly to the IIA IEFC / Lucknow HO COO Desk.</p>
+      <form id="cooForm" class="form-grid" onsubmit="submitCoo(event)">
+        <input id="cooCompany" required placeholder="Exporter Company Name *" />
+        <input id="cooIec" required placeholder="10-Digit IEC Code *" />
+        <input id="cooGstin" placeholder="GSTIN (Optional)" />
+        <input id="cooPhone" required placeholder="WhatsApp Mobile (10 digits) *" />
+        <input id="cooHsn" required placeholder="HSN Code (e.g., 3919) *" />
+        <input id="cooDest" required placeholder="Destination Country (e.g., United Arab Emirates) *" />
+        <select id="cooFta">
+          <option value="UAE_CEPA">Preferential COO — India–UAE CEPA</option>
+          <option value="AUS_ECTA">Preferential COO — India–Australia ECTA</option>
+          <option value="EFTA_TEPA">Preferential COO — India–EFTA TEPA</option>
+          <option value="ASEAN_AIFTA">Preferential COO — India–ASEAN (Form AI)</option>
+          <option value="NON_PREFERENTIAL">Non-Preferential COO (General Export)</option>
+        </select>
+        <input id="cooVal" type="number" required placeholder="FOB Invoice Value (USD $) *" value="50000" />
+        <button type="submit" class="btn btn-green full">📜 Submit COO Request to IIA IEFC Desk</button>
+      </form>
+      <div id="cooConfirm" class="hidden" style="margin-top:14px;background:#ecfdf5;border:1px solid #16a34a;padding:12px;border-radius:10px;color:#14532d;font-size:13px;"></div>
+    </section>
+
+    <!-- TAB 5: IEFC ADMIN & BULK BUYER CSV UPLOAD -->
+    <section id="tab-admin" class="panel hidden">
+      <h2>IEFC Admin — Bulk Upload Foreign Buyer Leads (Volza / Eximpedia / Embassy CSV)</h2>
+      <p class="sub">Paste CSV lines (<code>Company, Country, City, HSN, ProductNeed, FTA_Code, ContactName, Email</code>) to instantly publish verified foreign buyers to all IIA members.</p>
+      <textarea id="bulkCsv" class="full" style="width:100%;min-height:110px;margin-bottom:10px;" placeholder="Dubai Industrial Trading LLC, United Arab Emirates, Dubai, 3919, BOPP &amp; Cloth Adhesive Tapes, UAE_CEPA, Ahmed Hassan, purchase@dubaitrading.ae"></textarea>
+      <button class="btn btn-primary" onclick="uploadBulkBuyers()">⬆️ Upload Buyers to Live Directory</button>
+
+      <h3 style="margin-top:22px;color:var(--navy);font-size:15px;">Submitted IIA Certificate of Origin (COO) Requests</h3>
+      <table>
+        <thead><tr><th>Ref No</th><th>Exporter</th><th>IEC</th><th>HSN</th><th>Destination</th><th>FTA / Type</th><th>FOB (USD)</th><th>Status</th></tr></thead>
+        <tbody id="cooTableBody"></tbody>
+      </table>
+    </section>
+  </div>
+
+  <!-- PITCH MODAL -->
+  <div class="modal-bg" id="pitchModal">
+    <div class="modal">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <h3 style="color:var(--navy);">✉️ AI-Drafted FTA Export Pitch Email</h3>
+        <button class="btn btn-outline btn-sm" onclick="document.getElementById('pitchModal').classList.remove('open')">Close</button>
+      </div>
+      <p id="pitchSubject" style="font-size:13px;font-weight:700;margin-top:10px;color:#1e40af;"></p>
+      <textarea id="pitchBody"></textarea>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <button class="btn btn-green" onclick="copyPitch()">📋 Copy Email Pitch</button>
+        <a id="pitchMailto" class="btn btn-primary" href="#" style="text-decoration:none;">📧 Open in Mail App</a>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const EMBEDDED_DATA = {
+      ftas: [
+        { code: "UAE_CEPA", name: "India–UAE CEPA", countries: ["United Arab Emirates"], status: "Active (May 2022)", cooType: "Preferential e-COO (India-UAE CEPA)", rulesOfOrigin: "CTSH + 40% Value Addition", keyBenefit: "0% duty on 90%+ Indian exports; gateway to GCC & Africa." },
+        { code: "AUS_ECTA", name: "India–Australia ECTA", countries: ["Australia"], status: "Active (Dec 2022)", cooType: "Preferential e-COO (India-Australia ECTA)", rulesOfOrigin: "CTSH + 35% QVC", keyBenefit: "100% duty-free access for Indian industrial, leather, textile & packaging goods." },
+        { code: "EFTA_TEPA", name: "India–EFTA TEPA", countries: ["Switzerland", "Norway", "Iceland", "Liechtenstein"], status: "Active / Signed", cooType: "Preferential COO (EFTA TEPA)", rulesOfOrigin: "PSR / 35–40% VA", keyBenefit: "Duty-free access to high-margin European engineering & industrial markets." },
+        { code: "ASEAN_AIFTA", name: "India–ASEAN (AIFTA)", countries: ["Singapore", "Malaysia", "Vietnam", "Thailand", "Indonesia"], status: "Active", cooType: "Form AI Preferential COO", rulesOfOrigin: "CTSH + 35% RVC", keyBenefit: "Reduced/0% tariffs across 10 ASEAN economies." },
+        { code: "JAPAN_CEPA", name: "India–Japan CEPA", countries: ["Japan"], status: "Active", cooType: "Preferential e-COO (IJCEPA)", rulesOfOrigin: "CTSH + 35% QVC", keyBenefit: "0% duty on industrial parts, leather, garments & agro products." },
+        { code: "KOREA_CEPA", name: "India–South Korea CEPA", countries: ["South Korea"], status: "Active", cooType: "Preferential e-COO (IKCEPA)", rulesOfOrigin: "CTSH + 35% RVC", keyBenefit: "Preferential tariffs on engineering, rubber & packaging." },
+        { code: "MAURITIUS_CECPA", name: "India–Mauritius CECPA", countries: ["Mauritius"], status: "Active", cooType: "Preferential e-COO (IMCECPA)", rulesOfOrigin: "CTSH + 35% VA", keyBenefit: "Duty-free entry to Mauritius & East/Southern Africa hub." }
+      ],
+      hsnCatalog: [
+        { hsn: "3919", title: "Self-Adhesive Tapes, Plates, Sheets & Packaging Films", sector: "Packaging & Tapes", upHub: "Kanpur / Noida / Ghaziabad", indiaExportsUsdM: 342, yoyGrowthPct: 11.4, rodtepPct: 1.1, drawbackPct: 1.5, topMarkets: [{ country: "USA", sharePct: 19 }, { country: "UAE", sharePct: 14 }, { country: "Germany", sharePct: 9 }, { country: "Australia", sharePct: 7 }], ftaRates: { UAE_CEPA: { mfnDuty: 5, ftaDuty: 0, rule: "CTSH + 40% VA" }, AUS_ECTA: { mfnDuty: 5, ftaDuty: 0, rule: "CTSH + 35% QVC" }, EFTA_TEPA: { mfnDuty: 6.5, ftaDuty: 0, rule: "CTSH + 40% VA" }, ASEAN_AIFTA: { mfnDuty: 10, ftaDuty: 0, rule: "CTSH + 35% RVC" } } },
+        { hsn: "4016", title: "Industrial Rubber Articles, Gaskets, Seals & Polyrub Parts", sector: "Rubber & Polymers", upHub: "Kanpur / Agra / Meerut", indiaExportsUsdM: 1185, yoyGrowthPct: 9.2, rodtepPct: 1.4, drawbackPct: 1.8, topMarkets: [{ country: "USA", sharePct: 28 }, { country: "Germany", sharePct: 11 }, { country: "UAE", sharePct: 8 }, { country: "Australia", sharePct: 6 }], ftaRates: { UAE_CEPA: { mfnDuty: 5, ftaDuty: 0, rule: "CTSH + 40% VA" }, AUS_ECTA: { mfnDuty: 5, ftaDuty: 0, rule: "CTSH + 35% QVC" }, KOREA_CEPA: { mfnDuty: 8, ftaDuty: 0, rule: "CTSH + 35% RVC" } } },
+        { hsn: "4201", title: "Saddlery, Harness, Equestrian & Pet Leather Accessories", sector: "Leather & Saddlery", upHub: "Kanpur / Unnao", indiaExportsUsdM: 268, yoyGrowthPct: 12.8, rodtepPct: 2.0, drawbackPct: 2.4, topMarkets: [{ country: "USA", sharePct: 24 }, { country: "Germany", sharePct: 18 }, { country: "UK", sharePct: 14 }, { country: "Australia", sharePct: 9 }], ftaRates: { UAE_CEPA: { mfnDuty: 5, ftaDuty: 0, rule: "CTSH + 40% VA" }, AUS_ECTA: { mfnDuty: 5, ftaDuty: 0, rule: "CTSH + 35% QVC" }, EFTA_TEPA: { mfnDuty: 5.5, ftaDuty: 0, rule: "CTSH + 35% VA" } } },
+        { hsn: "6403", title: "Leather Safety Shoes, Industrial Footwear & Formal Shoes", sector: "Leather & Footwear", upHub: "Kanpur / Agra / Unnao", indiaExportsUsdM: 2140, yoyGrowthPct: 8.6, rodtepPct: 2.2, drawbackPct: 2.7, topMarkets: [{ country: "USA", sharePct: 22 }, { country: "UK", sharePct: 15 }, { country: "Germany", sharePct: 13 }, { country: "UAE", sharePct: 9 }], ftaRates: { UAE_CEPA: { mfnDuty: 5, ftaDuty: 0, rule: "CTSH + 40% VA" }, AUS_ECTA: { mfnDuty: 5, ftaDuty: 0, rule: "CTSH + 35% QVC" }, MAURITIUS_CECPA: { mfnDuty: 15, ftaDuty: 0, rule: "CTSH + 35% VA" } } },
+        { hsn: "7318", title: "Industrial Fasteners, Bolts, Nuts & Precision Hardware", sector: "Engineering & Auto Parts", upHub: "Ghaziabad / Kanpur / Aligarh", indiaExportsUsdM: 1090, yoyGrowthPct: 14.1, rodtepPct: 1.3, drawbackPct: 1.6, topMarkets: [{ country: "USA", sharePct: 31 }, { country: "Germany", sharePct: 12 }, { country: "UAE", sharePct: 9 }, { country: "Australia", sharePct: 6 }], ftaRates: { UAE_CEPA: { mfnDuty: 5, ftaDuty: 0, rule: "CTSH + 40% VA" }, AUS_ECTA: { mfnDuty: 5, ftaDuty: 0, rule: "CTSH + 35% QVC" }, EFTA_TEPA: { mfnDuty: 3.7, ftaDuty: 0, rule: "CTSH + 35% VA" } } },
+        { hsn: "4819", title: "Corrugated Boxes, Folding Cartons & Kraft Packaging", sector: "Packaging & Paper", upHub: "Kanpur / Lucknow / Noida", indiaExportsUsdM: 415, yoyGrowthPct: 10.5, rodtepPct: 1.0, drawbackPct: 1.4, topMarkets: [{ country: "UAE", sharePct: 21 }, { country: "USA", sharePct: 16 }, { country: "UK", sharePct: 11 }, { country: "Australia", sharePct: 8 }], ftaRates: { UAE_CEPA: { mfnDuty: 5, ftaDuty: 0, rule: "CTSH + 40% VA" }, AUS_ECTA: { mfnDuty: 5, ftaDuty: 0, rule: "CTSH + 35% QVC" }, ASEAN_AIFTA: { mfnDuty: 10, ftaDuty: 0, rule: "CTSH + 35% RVC" } } },
+        { hsn: "5701", title: "Hand-Knotted Carpets, Rugs & Textile Floor Coverings", sector: "Textiles & Carpets", upHub: "Bhadohi / Varanasi / Mirzapur", indiaExportsUsdM: 1460, yoyGrowthPct: 7.9, rodtepPct: 2.6, drawbackPct: 3.1, topMarkets: [{ country: "USA", sharePct: 54 }, { country: "Germany", sharePct: 9 }, { country: "UK", sharePct: 7 }, { country: "Australia", sharePct: 6 }], ftaRates: { UAE_CEPA: { mfnDuty: 5, ftaDuty: 0, rule: "CTSH + 40% VA" }, AUS_ECTA: { mfnDuty: 5, ftaDuty: 0, rule: "CTSH + 35% QVC" }, JAPAN_CEPA: { mfnDuty: 7.9, ftaDuty: 0, rule: "CTSH + 35% QVC" } } },
+        { hsn: "8537", title: "Electrical Control Panels, Switchgear & Stabilizers", sector: "Electricals & Machinery", upHub: "Lucknow / Noida / Kanpur", indiaExportsUsdM: 1320, yoyGrowthPct: 16.3, rodtepPct: 1.2, drawbackPct: 1.5, topMarkets: [{ country: "USA", sharePct: 21 }, { country: "UAE", sharePct: 15 }, { country: "Germany", sharePct: 10 }, { country: "Australia", sharePct: 7 }], ftaRates: { UAE_CEPA: { mfnDuty: 5, ftaDuty: 0, rule: "CTSH + 40% VA" }, AUS_ECTA: { mfnDuty: 5, ftaDuty: 0, rule: "CTSH + 35% QVC" }, ASEAN_AIFTA: { mfnDuty: 10, ftaDuty: 0, rule: "CTSH + 35% RVC" } } },
+        { hsn: "2001", title: "Pickles, Chutneys & Processed Agro Foods", sector: "Agro & Food Processing", upHub: "Lucknow / Bareilly / Saharanpur", indiaExportsUsdM: 495, yoyGrowthPct: 13.4, rodtepPct: 1.5, drawbackPct: 1.2, topMarkets: [{ country: "USA", sharePct: 26 }, { country: "UAE", sharePct: 16 }, { country: "UK", sharePct: 14 }, { country: "Australia", sharePct: 10 }], ftaRates: { UAE_CEPA: { mfnDuty: 5, ftaDuty: 0, rule: "Wholly Obtained / 40% VA" }, AUS_ECTA: { mfnDuty: 5, ftaDuty: 0, rule: "Wholly Obtained / 35% QVC" }, MAURITIUS_CECPA: { mfnDuty: 15, ftaDuty: 0, rule: "Wholly Obtained / 35% VA" } } }
+      ],
+      seedBuyers: [
+        { id: "BUY-1001", company: "GulfPack Industrial Supplies LLC", country: "United Arab Emirates", city: "Jebel Ali, Dubai", hsn: "3919", productNeed: "Industrial Cloth & BOPP Adhesive Tapes (48mm/72mm)", fta: "UAE_CEPA", annualImportUsd: "$450,000+", contactName: "Tariq Al-Mansoori (Procurement Manager)", email: "procurement@gulfpack-example.ae", source: "IIA IEFC / Dubai Trade Desk" },
+        { id: "BUY-1002", company: "AussiePack & Logistics Pty Ltd", country: "Australia", city: "Melbourne, VIC", hsn: "4819", productNeed: "5-Ply Export Corrugated Cartons & Tapes", fta: "AUS_ECTA", annualImportUsd: "$620,000+", contactName: "David Mitchell (Head of Sourcing)", email: "sourcing@aussiepack-example.com.au", source: "India-Australia ECTA Desk" },
+        { id: "BUY-1003", company: "Al-Noor Elastomers & Seals Trading", country: "United Arab Emirates", city: "Sharjah", hsn: "4016", productNeed: "Molded Industrial Rubber Gaskets, O-Rings & Seals", fta: "UAE_CEPA", annualImportUsd: "$380,000+", contactName: "Imran Siddiqui (Import Director)", email: "imports@alnoorelastomers-example.ae", source: "IIA IEFC Trade Desk" },
+        { id: "BUY-1004", company: "Southern Cross Safety Footwear Pty", country: "Australia", city: "Sydney, NSW", hsn: "6403", productNeed: "Steel-Toe Leather Industrial Safety Boots", fta: "AUS_ECTA", annualImportUsd: "$950,000+", contactName: "Sarah Jenkins (Buying Lead)", email: "buying@southerncrosssafety-example.com.au", source: "CLE / IEFC Australia Desk" },
+        { id: "BUY-1005", company: "SwissTech Fasteners AG", country: "Switzerland", city: "Zurich", hsn: "7318", productNeed: "High-Tensile Stainless Steel Bolts & Turned Parts", fta: "EFTA_TEPA", annualImportUsd: "$780,000+", contactName: "Lukas Weber (Global Procurement)", email: "procurement@swisstech-example.ch", source: "India-EFTA TEPA Desk" },
+        { id: "BUY-1006", company: "Emirates Switchgear & Power Systems", country: "United Arab Emirates", city: "Abu Dhabi", hsn: "8537", productNeed: "LT Distribution Panels & Servo Stabilizers", fta: "UAE_CEPA", annualImportUsd: "$1,200,000+", contactName: "Rashed Al-Dhaheri (Technical Buyer)", email: "tenders@emiratesswitchgear-example.ae", source: "EEPC / IIA IEFC" }
+      ]
+    };
+
+    let ftas = EMBEDDED_DATA.ftas;
+    let hsnCatalog = EMBEDDED_DATA.hsnCatalog;
+    let buyers = JSON.parse(localStorage.getItem('iia_exp_buyers') || 'null') || EMBEDDED_DATA.seedBuyers;
+    let cooRequests = JSON.parse(localStorage.getItem('iia_exp_coo') || '[]');
+    const isHttp = window.location.protocol.startsWith('http');
+
+    function switchTab(id, el) {
+      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+      el.classList.add('active');
+      ['hsn', 'fta', 'buyers', 'coo', 'admin'].forEach(t => {
+        document.getElementById('tab-' + t).classList.toggle('hidden', t !== id);
+      });
+      if (id === 'fta') runFtaCalc();
+      if (id === 'buyers') renderBuyers();
+      if (id === 'admin') renderCooTable();
+    }
+
+    function renderHsnCards() {
+      const q = (document.getElementById('hsnSearch').value || '').toLowerCase();
+      const sec = document.getElementById('sectorFilter').value;
+      const list = hsnCatalog.filter(h => {
+        const mQ = !q || h.hsn.includes(q) || h.title.toLowerCase().includes(q) || h.sector.toLowerCase().includes(q) || h.upHub.toLowerCase().includes(q);
+        const mS = !sec || h.sector === sec;
+        return mQ && mS;
+      });
+      document.getElementById('kpiHsn').textContent = hsnCatalog.length;
+      document.getElementById('kpiFta').textContent = ftas.length;
+      document.getElementById('kpiBuyers').textContent = buyers.length;
+      document.getElementById('kpiCoo').textContent = cooRequests.length;
+
+      document.getElementById('hsnCards').innerHTML = list.map(h => {
+        const ftaBadges = Object.keys(h.ftaRates || {}).map(code => {
+          const r = h.ftaRates[code];
+          return `<span class="pill pill-green">${code.replace('_', ' ')}: ${r.ftaDuty}% (was ${r.mfnDuty}%)</span>`;
+        }).join(' ');
+        const mkts = h.topMarkets.map(m => `${m.country} (${m.sharePct}%)`).join(' • ');
+        return `
+          <div class="card">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <span class="pill pill-blue">HSN ${h.hsn}</span>
+              <span class="pill pill-amber">▲ +${h.yoyGrowthPct}% YoY</span>
+            </div>
+            <h3>${h.title}</h3>
+            <div style="font-size:12.5px;color:var(--muted);">🏭 UP Hub: <strong>${h.upHub}</strong> • India Exports: <strong>$${h.indiaExportsUsdM}M/yr</strong></div>
+            <div style="font-size:12px;color:#334155;">🌍 <strong>Top Buyers:</strong> ${mkts}</div>
+            <div style="font-size:12px;color:#0f766e;">💰 <strong>GOI Incentives:</strong> RoDTEP ${h.rodtepPct}% • Duty Drawback ${h.drawbackPct}%</div>
+            <div style="display:flex;gap:5px;flex-wrap:wrap;margin-top:4px;">${ftaBadges}</div>
+            <div style="display:flex;gap:8px;margin-top:auto;padding-top:8px;">
+              <button class="btn btn-saffron btn-sm" style="flex:1" onclick="jumpToFta('${h.hsn}')">Calculate FTA Savings</button>
+              <button class="btn btn-primary btn-sm" style="flex:1" onclick="jumpToBuyers('${h.hsn}')">View Buyers</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    async function lookupLiveComtrade() {
+      const q = (document.getElementById('hsnSearch').value || '').replace(/\D/g, '');
+      const banner = document.getElementById('comtradeBanner');
+      if (q.length < 4) return alert('Enter a 4-digit or 6-digit numeric HSN code (e.g., 3919, 4016, 4201) to query live UN Comtrade data.');
+      banner.classList.remove('hidden');
+      banner.innerHTML = `⏳ Querying live <strong>UN Comtrade Official API</strong> for India Exports of <strong>HSN ${q}</strong>...`;
+      if (!isHttp) {
+        banner.innerHTML = `ℹ️ Showing curated India Trade Data for <strong>HSN ${q}</strong> (Deploy to Render to enable live server-side UN Comtrade API proxy for any of 5,000+ HSN codes!).`;
+        return;
+      }
+      try {
+        const res = await fetch(`/api/comtrade/${q}`);
+        const d = await res.json();
+        if (d.liveRows && d.liveRows.length) {
+          const rowsHtml = d.liveRows.map((r, i) => `
+            <tr>
+              <td><strong>#${i + 1}</strong></td>
+              <td><strong>${r.partnerName || ('Partner ' + r.partnerCode)}</strong></td>
+              <td><strong>$${r.valueUsdM.toLocaleString()}M</strong></td>
+              <td>${r.sharePct != null ? r.sharePct + '%' : '—'}</td>
+              <td>${r.netWgtTonnes != null ? r.netWgtTonnes.toLocaleString() + ' MT' : '—'}</td>
+              <td>${r.ftaName ? `<span class="pill pill-green">${r.ftaName}</span>` : '<span class="pill pill-blue">MFN</span>'}</td>
+            </tr>
+          `).join('');
+          banner.innerHTML = `
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+              <div>✅ <strong>UN Comtrade Live India Exports — HSN ${q} (${d.period || '2024'}):</strong> Total India Exports: <strong>$${(d.totalIndiaExportUsdM || 0).toLocaleString()}M</strong> across <strong>${d.totalPartners || d.liveRows.length}</strong> destination countries.</div>
+              <span class="pill pill-green">Live UN Comtrade API</span>
+            </div>
+            <div style="overflow-x:auto;background:#fff;border-radius:10px;border:1px solid #e2e8f0;">
+              <table>
+                <thead><tr><th>Rank</th><th>Importing Country</th><th>India Exports (USD)</th><th>Share</th><th>Volume</th><th>India FTA</th></tr></thead>
+                <tbody>${rowsHtml}</tbody>
+              </table>
+            </div>
+          `;
+        } else {
+          banner.innerHTML = `✅ Checked UN Comtrade for <strong>HSN ${q}</strong> (${d.source}). Use the FTA Calculator & Buyer Leads tabs below!`;
+        }
+      } catch (e) {
+        banner.innerHTML = `ℹ️ Using IIA Curated Trade Database for <strong>HSN ${q}</strong>.`;
+      }
+    }
+
+    function initSelectors() {
+      document.getElementById('calcHsn').innerHTML = hsnCatalog.map(h => `<option value="${h.hsn}">HSN ${h.hsn} — ${h.title}</option>`).join('');
+      document.getElementById('calcFta').innerHTML = ftas.map(f => `<option value="${f.code}">${f.name} (${f.countries.join(', ')})</option>`).join('');
+      document.getElementById('ftaTableBody').innerHTML = ftas.map(f => `
+        <tr><td><strong>${f.name}</strong></td><td>${f.countries.join(', ')}</td><td><span class="pill pill-green">${f.status}</span></td><td>${f.rulesOfOrigin}</td><td>${f.keyBenefit}</td></tr>
+      `).join('');
+    }
+
+    function runFtaCalc() {
+      const hsn = document.getElementById('calcHsn').value;
+      const ftaCode = document.getElementById('calcFta').value;
+      const fob = Math.max(100, Number(document.getElementById('calcFob').value) || 50000);
+      const item = hsnCatalog.find(h => h.hsn === hsn) || hsnCatalog[0];
+      const fta = ftas.find(f => f.code === ftaCode) || ftas[0];
+      const rate = (item.ftaRates && item.ftaRates[fta.code]) || { mfnDuty: 5.0, ftaDuty: 0.0, rule: fta.rulesOfOrigin };
+
+      const dutySaved = ((fob * (rate.mfnDuty - rate.ftaDuty)) / 100);
+      const rodtep = (fob * item.rodtepPct) / 100;
+      const drawback = (fob * item.drawbackPct) / 100;
+      const totalAdv = dutySaved + rodtep + drawback;
+
+      document.getElementById('calcResultBox').innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+          <strong style="color:var(--navy);font-size:15px;">${fta.name} — HSN ${item.hsn}</strong>
+          <span class="pill pill-green">FTA Duty: ${rate.ftaDuty}%</span>
+        </div>
+        <div class="calc-row"><span>Normal (MFN) Import Duty (Non-FTA)</span><strong>${rate.mfnDuty}%</strong></div>
+        <div class="calc-row"><span>India Preferential FTA Duty</span><strong style="color:#16a34a;">${rate.ftaDuty}%</strong></div>
+        <div class="calc-row"><span>Buyer Import Duty Saved on $${fob.toLocaleString()}</span><strong>$${dutySaved.toLocaleString(undefined,{maximumFractionDigits:0})}</strong></div>
+        <div class="calc-row"><span>GOI RoDTEP Export Incentive (${item.rodtepPct}%)</span><strong>$${rodtep.toLocaleString(undefined,{maximumFractionDigits:0})}</strong></div>
+        <div class="calc-row"><span>Duty Drawback (${item.drawbackPct}%)</span><strong>$${drawback.toLocaleString(undefined,{maximumFractionDigits:0})}</strong></div>
+        <div class="calc-row"><span>Rules of Origin Required</span><strong>${rate.rule}</strong></div>
+        <div class="calc-row total"><span>Total Combined Export Advantage</span><span>$${totalAdv.toLocaleString(undefined,{maximumFractionDigits:0})}</span></div>
+      `;
+    }
+
+    function jumpToFta(hsn) {
+      document.getElementById('calcHsn').value = hsn;
+      switchTab('fta', document.querySelectorAll('.tab')[1]);
+    }
+    function jumpToBuyers(hsn) {
+      document.getElementById('buyerSearch').value = hsn;
+      switchTab('buyers', document.querySelectorAll('.tab')[2]);
+    }
+    function prefillCooFromCalc() {
+      document.getElementById('cooHsn').value = document.getElementById('calcHsn').value;
+      const ftaCode = document.getElementById('calcFta').value;
+      const fta = ftas.find(f => f.code === ftaCode);
+      document.getElementById('cooDest').value = fta ? fta.countries[0] : 'United Arab Emirates';
+      document.getElementById('cooFta').value = ftaCode;
+      document.getElementById('cooVal').value = document.getElementById('calcFob').value;
+      switchTab('coo', document.querySelectorAll('.tab')[3]);
+    }
+
+    function renderBuyers() {
+      const q = (document.getElementById('buyerSearch').value || '').toLowerCase();
+      const ctry = document.getElementById('buyerCountry').value;
+      const list = buyers.filter(b => {
+        const mQ = !q || String(b.hsn).includes(q) || (b.productNeed || '').toLowerCase().includes(q) || (b.company || '').toLowerCase().includes(q);
+        const mC = !ctry || b.country === ctry;
+        return mQ && mC;
+      });
+      document.getElementById('buyerCards').innerHTML = list.map(b => `
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <span class="pill pill-blue">HSN ${b.hsn}</span>
+            <span class="pill pill-green">${(b.fta || 'FTA').replace('_', ' ')} (0% Duty)</span>
+          </div>
+          <h3>${b.company}</h3>
+          <div style="font-size:12.5px;color:var(--muted);">📍 ${b.city ? b.city + ', ' : ''}${b.country} • Est. Imports: <strong>${b.annualImportUsd}</strong></div>
+          <div style="font-size:12.5px;">📦 <strong>Sourcing:</strong> ${b.productNeed}</div>
+          <div style="font-size:12.5px;background:#f8fafc;padding:8px;border-radius:8px;border:1px dashed #cbd5e1;">
+            👤 <strong>${b.contactName}</strong><br/>
+            📧 ${b.email || 'Contact via IEFC Desk'}<br/>
+            <span style="font-size:11px;color:var(--muted);">Source: ${b.source}</span>
+          </div>
+          <button class="btn btn-saffron btn-sm" style="margin-top:auto;" onclick="openPitch('${b.id}')">✉️ Generate FTA Export Pitch Email</button>
+        </div>
+      `).join('') || '<p style="color:var(--muted);">No buyers matched this filter. Upload live buyer CSVs in the IEFC Admin tab!</p>';
+    }
+
+    function openPitch(buyerId) {
+      const b = buyers.find(x => x.id === buyerId);
+      if (!b) return;
+      const fta = ftas.find(f => f.code === b.fta);
+      const ftaName = fta ? fta.name : 'India Bilateral FTA';
+      const subject = `Direct Indian Manufacturer (HSN ${b.hsn}) — 0% Import Duty under ${ftaName}`;
+      const body = `Dear ${b.contactName || b.company},\n\nGreetings from India (Verified Member — Indian Industries Association, IIA).\n\nWe are a direct manufacturer & exporter of ${b.productNeed} (HSN ${b.hsn}) and noticed your active sourcing in ${b.country}.\n\nKey Advantage for Your Imports:\n• Preferential FTA Tariff: Eligible for 0% preferential import duty under ${ftaName} backed by an official Certificate of Origin (COO).\n• Direct Factory Pricing & Export-Grade Quality Standards.\n• Fast & Reliable Dispatch from India (JNPT / Mundra / Air Cargo).\n\nMay we share our export catalogue, FOB/CIF quotation, and sample pack for your evaluation?\n\nWarm regards,\n[Your Company Name]\nMember — Indian Industries Association (IIA Export Facilitation Centre)`;
+      document.getElementById('pitchSubject').textContent = 'Subject: ' + subject;
+      document.getElementById('pitchBody').value = body;
+      document.getElementById('pitchMailto').href = `mailto:${encodeURIComponent(b.email || '')}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+      document.getElementById('pitchModal').classList.add('open');
+    }
+
+    function copyPitch() {
+      navigator.clipboard?.writeText(document.getElementById('pitchSubject').textContent + '\n\n' + document.getElementById('pitchBody').value);
+      alert('Export pitch email copied to clipboard!');
+    }
+
+    function submitCoo(e) {
+      e.preventDefault();
+      const rec = {
+        refNo: 'IIA-COO-' + String(Date.now()).slice(-6),
+        companyName: document.getElementById('cooCompany').value.trim(),
+        iecCode: document.getElementById('cooIec').value.trim(),
+        hsn: document.getElementById('cooHsn').value.trim(),
+        destinationCountry: document.getElementById('cooDest').value.trim(),
+        ftaCode: document.getElementById('cooFta').value,
+        invoiceValueUsd: document.getElementById('cooVal').value,
+        status: 'Submitted to IIA IEFC / COO Desk'
+      };
+      cooRequests.unshift(rec);
+      localStorage.setItem('iia_exp_coo', JSON.stringify(cooRequests));
+      if (isHttp) {
+        fetch('/api/coo/request', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(rec) }).catch(() => {});
+      }
+      const box = document.getElementById('cooConfirm');
+      box.classList.remove('hidden');
+      box.innerHTML = `✅ <strong>COO Application Submitted!</strong> Reference No: <strong>${rec.refNo}</strong>. Our Lucknow HO / Chapter COO Desk will process your ${rec.ftaCode.replace('_',' ')} certificate.`;
+      renderHsnCards();
+      e.target.reset();
+    }
+
+    function uploadBulkBuyers() {
+      const raw = (document.getElementById('bulkCsv').value || '').trim();
+      if (!raw) return alert('Paste at least one CSV line first.');
+      const lines = raw.split(/\r?\n/).filter(l => l.trim());
+      const added = lines.map((l, idx) => {
+        const p = l.split(',').map(s => s.trim());
+        return {
+          id: 'IEFC-' + Date.now() + '-' + idx,
+          company: p[0] || 'Overseas Buyer',
+          country: p[1] || 'United Arab Emirates',
+          city: p[2] || '',
+          hsn: (p[3] || '').replace(/\D/g, ''),
+          productNeed: p[4] || '',
+          fta: p[5] || 'UAE_CEPA',
+          annualImportUsd: 'Verified Buyer',
+          contactName: p[6] || 'Procurement Team',
+          email: p[7] || '',
+          source: 'IIA IEFC Bulk CSV Upload'
+        };
+      });
+      buyers = [...added, ...buyers];
+      localStorage.setItem('iia_exp_buyers', JSON.stringify(buyers));
+      if (isHttp) {
+        fetch('/api/admin/buyers/bulk', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ buyers: added }) }).catch(() => {});
+      }
+      document.getElementById('bulkCsv').value = '';
+      renderHsnCards();
+      alert(`✅ Uploaded ${added.length} foreign buyer lead(s) to the live IIA Export Connect directory!`);
+    }
+
+    function renderCooTable() {
+      document.getElementById('cooTableBody').innerHTML = cooRequests.map(r => `
+        <tr><td><strong>${r.refNo}</strong></td><td>${r.companyName}</td><td>${r.iecCode}</td><td>${r.hsn}</td><td>${r.destinationCountry}</td><td>${r.ftaCode}</td><td>$${Number(r.invoiceValueUsd).toLocaleString()}</td><td><span class="pill pill-green">${r.status}</span></td></tr>
+      `).join('') || '<tr><td colspan="8" style="color:var(--muted);">No COO requests submitted yet.</td></tr>';
+    }
+
+    initSelectors();
+    renderHsnCards();
+    runFtaCalc();
+    renderBuyers();
+  </script>
+</body>
+</html>

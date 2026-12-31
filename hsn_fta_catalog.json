@@ -1,0 +1,365 @@
+{
+  "ftas": [
+    {
+      "code": "UAE_CEPA",
+      "name": "India–UAE CEPA",
+      "countries": ["United Arab Emirates"],
+      "status": "Active (In Force since May 2022)",
+      "cooType": "Preferential e-COO (India-UAE CEPA)",
+      "rulesOfOrigin": "CTSH (Change in Tariff Sub-Heading) + Minimum 40% Value Addition (VA) in India",
+      "keyBenefit": "0% duty on 90%+ Indian exports; fastest gateway to GCC, Middle East & Africa re-exports."
+    },
+    {
+      "code": "AUS_ECTA",
+      "name": "India–Australia ECTA",
+      "countries": ["Australia"],
+      "status": "Active (In Force since Dec 2022)",
+      "cooType": "Preferential e-COO (India-Australia ECTA)",
+      "rulesOfOrigin": "CTSH + 35% Qualifying Value Content (QVC) or Wholly Obtained",
+      "keyBenefit": "100% tariff lines duty-free for Indian engineering, textiles, leather, packaging & rubber goods."
+    },
+    {
+      "code": "EFTA_TEPA",
+      "name": "India–EFTA TEPA",
+      "countries": ["Switzerland", "Norway", "Iceland", "Liechtenstein"],
+      "status": "Active / Signed (TEPA)",
+      "cooType": "Preferential COO (India-EFTA TEPA)",
+      "rulesOfOrigin": "Product-Specific Rules (PSR) / 35–40% Domestic Value Addition",
+      "keyBenefit": "Duty-free access to high-margin European industrial, engineering, leather & textile markets."
+    },
+    {
+      "code": "ASEAN_AIFTA",
+      "name": "India–ASEAN (AIFTA)",
+      "countries": ["Singapore", "Malaysia", "Vietnam", "Thailand", "Indonesia", "Philippines"],
+      "status": "Active (In Force)",
+      "cooType": "Form AI Preferential COO",
+      "rulesOfOrigin": "CTSH + 35% Regional Value Content (RVC)",
+      "keyBenefit": "Reduced/0% tariffs across 10 ASEAN economies for industrial & agro inputs."
+    },
+    {
+      "code": "JAPAN_CEPA",
+      "name": "India–Japan CEPA",
+      "countries": ["Japan"],
+      "status": "Active (In Force)",
+      "cooType": "Preferential e-COO (IJCEPA)",
+      "rulesOfOrigin": "CTSH + 35% Qualifying Value Content",
+      "keyBenefit": "0% duty on most Indian industrial parts, leather goods, garments, and agro products."
+    },
+    {
+      "code": "KOREA_CEPA",
+      "name": "India–South Korea CEPA",
+      "countries": ["South Korea"],
+      "status": "Active (In Force)",
+      "cooType": "Preferential e-COO (IKCEPA)",
+      "rulesOfOrigin": "CTSH + 35% Regional Value Content",
+      "keyBenefit": "Preferential tariff elimination on engineering, chemicals, rubber & packaging."
+    },
+    {
+      "code": "MAURITIUS_CECPA",
+      "name": "India–Mauritius CECPA",
+      "countries": ["Mauritius"],
+      "status": "Active (In Force)",
+      "cooType": "Preferential e-COO (IMCECPA)",
+      "rulesOfOrigin": "CTSH + 35% Value Addition",
+      "keyBenefit": "Duty-free entry to Mauritius + strategic hub for East & Southern African markets."
+    }
+  ],
+  "hsnCatalog": [
+    {
+      "hsn": "3919",
+      "title": "Self-Adhesive Tapes, Plates, Sheets & Packaging Films",
+      "sector": "Packaging & Tapes",
+      "upHub": "Kanpur / Noida / Ghaziabad",
+      "indiaExportsUsdM": 342,
+      "yoyGrowthPct": 11.4,
+      "rodtepPct": 1.1,
+      "drawbackPct": 1.5,
+      "topMarkets": [
+        { "country": "United States", "sharePct": 19, "valueUsdM": 65.0 },
+        { "country": "United Arab Emirates", "sharePct": 14, "valueUsdM": 47.9 },
+        { "country": "Germany", "sharePct": 9, "valueUsdM": 30.8 },
+        { "country": "Australia", "sharePct": 7, "valueUsdM": 23.9 },
+        { "country": "United Kingdom", "sharePct": 6, "valueUsdM": 20.5 }
+      ],
+      "ftaRates": {
+        "UAE_CEPA": { "mfnDuty": 5.0, "ftaDuty": 0.0, "rule": "CTSH + 40% VA" },
+        "AUS_ECTA": { "mfnDuty": 5.0, "ftaDuty": 0.0, "rule": "CTSH + 35% QVC" },
+        "EFTA_TEPA": { "mfnDuty": 6.5, "ftaDuty": 0.0, "rule": "CTSH + 40% VA" },
+        "JAPAN_CEPA": { "mfnDuty": 4.8, "ftaDuty": 0.0, "rule": "CTSH + 35% QVC" },
+        "ASEAN_AIFTA": { "mfnDuty": 10.0, "ftaDuty": 0.0, "rule": "CTSH + 35% RVC" }
+      }
+    },
+    {
+      "hsn": "4016",
+      "title": "Industrial Rubber Articles, Gaskets, Seals, Mats & Polyrub Parts",
+      "sector": "Rubber & Polymers",
+      "upHub": "Kanpur / Agra / Meerut",
+      "indiaExportsUsdM": 1185,
+      "yoyGrowthPct": 9.2,
+      "rodtepPct": 1.4,
+      "drawbackPct": 1.8,
+      "topMarkets": [
+        { "country": "United States", "sharePct": 28, "valueUsdM": 331.8 },
+        { "country": "Germany", "sharePct": 11, "valueUsdM": 130.4 },
+        { "country": "United Arab Emirates", "sharePct": 8, "valueUsdM": 94.8 },
+        { "country": "Australia", "sharePct": 6, "valueUsdM": 71.1 },
+        { "country": "Japan", "sharePct": 5, "valueUsdM": 59.3 }
+      ],
+      "ftaRates": {
+        "UAE_CEPA": { "mfnDuty": 5.0, "ftaDuty": 0.0, "rule": "CTSH + 40% VA" },
+        "AUS_ECTA": { "mfnDuty": 5.0, "ftaDuty": 0.0, "rule": "CTSH + 35% QVC" },
+        "EFTA_TEPA": { "mfnDuty": 4.5, "ftaDuty": 0.0, "rule": "CTSH + 35% VA" },
+        "JAPAN_CEPA": { "mfnDuty": 3.5, "ftaDuty": 0.0, "rule": "CTSH + 35% QVC" },
+        "KOREA_CEPA": { "mfnDuty": 8.0, "ftaDuty": 0.0, "rule": "CTSH + 35% RVC" }
+      }
+    },
+    {
+      "hsn": "4201",
+      "title": "Saddlery, Harness, Equestrian & Pet Leather Accessories",
+      "sector": "Leather & Saddlery",
+      "upHub": "Kanpur / Unnao",
+      "indiaExportsUsdM": 268,
+      "yoyGrowthPct": 12.8,
+      "rodtepPct": 2.0,
+      "drawbackPct": 2.4,
+      "topMarkets": [
+        { "country": "United States", "sharePct": 24, "valueUsdM": 64.3 },
+        { "country": "Germany", "sharePct": 18, "valueUsdM": 48.2 },
+        { "country": "United Kingdom", "sharePct": 14, "valueUsdM": 37.5 },
+        { "country": "Australia", "sharePct": 9, "valueUsdM": 24.1 },
+        { "country": "United Arab Emirates", "sharePct": 7, "valueUsdM": 18.8 }
+      ],
+      "ftaRates": {
+        "UAE_CEPA": { "mfnDuty": 5.0, "ftaDuty": 0.0, "rule": "CTSH + 40% VA" },
+        "AUS_ECTA": { "mfnDuty": 5.0, "ftaDuty": 0.0, "rule": "CTSH + 35% QVC" },
+        "EFTA_TEPA": { "mfnDuty": 5.5, "ftaDuty": 0.0, "rule": "CTSH + 35% VA" },
+        "JAPAN_CEPA": { "mfnDuty": 6.6, "ftaDuty": 0.0, "rule": "CTSH + 35% QVC" }
+      }
+    },
+    {
+      "hsn": "6403",
+      "title": "Leather Safety Shoes, Industrial Footwear & Formal Shoes",
+      "sector": "Leather & Footwear",
+      "upHub": "Kanpur / Agra / Unnao",
+      "indiaExportsUsdM": 2140,
+      "yoyGrowthPct": 8.6,
+      "rodtepPct": 2.2,
+      "drawbackPct": 2.7,
+      "topMarkets": [
+        { "country": "United States", "sharePct": 22, "valueUsdM": 470.8 },
+        { "country": "United Kingdom", "sharePct": 15, "valueUsdM": 321.0 },
+        { "country": "Germany", "sharePct": 13, "valueUsdM": 278.2 },
+        { "country": "United Arab Emirates", "sharePct": 9, "valueUsdM": 192.6 },
+        { "country": "Australia", "sharePct": 6, "valueUsdM": 128.4 }
+      ],
+      "ftaRates": {
+        "UAE_CEPA": { "mfnDuty": 5.0, "ftaDuty": 0.0, "rule": "CTSH + 40% VA" },
+        "AUS_ECTA": { "mfnDuty": 5.0, "ftaDuty": 0.0, "rule": "CTSH + 35% QVC" },
+        "EFTA_TEPA": { "mfnDuty": 8.0, "ftaDuty": 0.0, "rule": "CTSH + 40% VA" },
+        "MAURITIUS_CECPA": { "mfnDuty": 15.0, "ftaDuty": 0.0, "rule": "CTSH + 35% VA" }
+      }
+    },
+    {
+      "hsn": "7318",
+      "title": "Industrial Fasteners, Bolts, Nuts, Screws & Precision Hardware",
+      "sector": "Engineering & Auto Parts",
+      "upHub": "Ghaziabad / Kanpur / Aligarh",
+      "indiaExportsUsdM": 1090,
+      "yoyGrowthPct": 14.1,
+      "rodtepPct": 1.3,
+      "drawbackPct": 1.6,
+      "topMarkets": [
+        { "country": "United States", "sharePct": 31, "valueUsdM": 337.9 },
+        { "country": "Germany", "sharePct": 12, "valueUsdM": 130.8 },
+        { "country": "United Arab Emirates", "sharePct": 9, "valueUsdM": 98.1 },
+        { "country": "Australia", "sharePct": 6, "valueUsdM": 65.4 },
+        { "country": "Japan", "sharePct": 5, "valueUsdM": 54.5 }
+      ],
+      "ftaRates": {
+        "UAE_CEPA": { "mfnDuty": 5.0, "ftaDuty": 0.0, "rule": "CTSH + 40% VA" },
+        "AUS_ECTA": { "mfnDuty": 5.0, "ftaDuty": 0.0, "rule": "CTSH + 35% QVC" },
+        "EFTA_TEPA": { "mfnDuty": 3.7, "ftaDuty": 0.0, "rule": "CTSH + 35% VA" },
+        "JAPAN_CEPA": { "mfnDuty": 3.2, "ftaDuty": 0.0, "rule": "CTSH + 35% QVC" },
+        "KOREA_CEPA": { "mfnDuty": 8.0, "ftaDuty": 0.0, "rule": "CTSH + 35% RVC" }
+      }
+    },
+    {
+      "hsn": "4819",
+      "title": "Corrugated Boxes, Folding Cartons & Kraft Paper Packaging",
+      "sector": "Packaging & Paper",
+      "upHub": "Kanpur / Lucknow / Noida / Bareilly",
+      "indiaExportsUsdM": 415,
+      "yoyGrowthPct": 10.5,
+      "rodtepPct": 1.0,
+      "drawbackPct": 1.4,
+      "topMarkets": [
+        { "country": "United Arab Emirates", "sharePct": 21, "valueUsdM": 87.2 },
+        { "country": "United States", "sharePct": 16, "valueUsdM": 66.4 },
+        { "country": "United Kingdom", "sharePct": 11, "valueUsdM": 45.7 },
+        { "country": "Australia", "sharePct": 8, "valueUsdM": 33.2 },
+        { "country": "Singapore", "sharePct": 7, "valueUsdM": 29.1 }
+      ],
+      "ftaRates": {
+        "UAE_CEPA": { "mfnDuty": 5.0, "ftaDuty": 0.0, "rule": "CTSH + 40% VA" },
+        "AUS_ECTA": { "mfnDuty": 5.0, "ftaDuty": 0.0, "rule": "CTSH + 35% QVC" },
+        "ASEAN_AIFTA": { "mfnDuty": 10.0, "ftaDuty": 0.0, "rule": "CTSH + 35% RVC" },
+        "MAURITIUS_CECPA": { "mfnDuty": 15.0, "ftaDuty": 0.0, "rule": "CTSH + 35% VA" }
+      }
+    },
+    {
+      "hsn": "5701",
+      "title": "Hand-Knotted Carpets, Rugs & Textile Floor Coverings",
+      "sector": "Textiles & Carpets",
+      "upHub": "Bhadohi / Varanasi / Mirzapur",
+      "indiaExportsUsdM": 1460,
+      "yoyGrowthPct": 7.9,
+      "rodtepPct": 2.6,
+      "drawbackPct": 3.1,
+      "topMarkets": [
+        { "country": "United States", "sharePct": 54, "valueUsdM": 788.4 },
+        { "country": "Germany", "sharePct": 9, "valueUsdM": 131.4 },
+        { "country": "United Kingdom", "sharePct": 7, "valueUsdM": 102.2 },
+        { "country": "Australia", "sharePct": 6, "valueUsdM": 87.6 },
+        { "country": "United Arab Emirates", "sharePct": 5, "valueUsdM": 73.0 }
+      ],
+      "ftaRates": {
+        "UAE_CEPA": { "mfnDuty": 5.0, "ftaDuty": 0.0, "rule": "CTSH + 40% VA" },
+        "AUS_ECTA": { "mfnDuty": 5.0, "ftaDuty": 0.0, "rule": "CTSH + 35% QVC" },
+        "EFTA_TEPA": { "mfnDuty": 8.0, "ftaDuty": 0.0, "rule": "CTSH + 35% VA" },
+        "JAPAN_CEPA": { "mfnDuty": 7.9, "ftaDuty": 0.0, "rule": "CTSH + 35% QVC" }
+      }
+    },
+    {
+      "hsn": "8537",
+      "title": "Electrical Control Panels, Switchgear Boards & Stabilizers",
+      "sector": "Electricals & Machinery",
+      "upHub": "Lucknow / Noida / Kanpur",
+      "indiaExportsUsdM": 1320,
+      "yoyGrowthPct": 16.3,
+      "rodtepPct": 1.2,
+      "drawbackPct": 1.5,
+      "topMarkets": [
+        { "country": "United States", "sharePct": 21, "valueUsdM": 277.2 },
+        { "country": "United Arab Emirates", "sharePct": 15, "valueUsdM": 198.0 },
+        { "country": "Germany", "sharePct": 10, "valueUsdM": 132.0 },
+        { "country": "Australia", "sharePct": 7, "valueUsdM": 92.4 },
+        { "country": "Singapore", "sharePct": 6, "valueUsdM": 79.2 }
+      ],
+      "ftaRates": {
+        "UAE_CEPA": { "mfnDuty": 5.0, "ftaDuty": 0.0, "rule": "CTSH + 40% VA" },
+        "AUS_ECTA": { "mfnDuty": 5.0, "ftaDuty": 0.0, "rule": "CTSH + 35% QVC" },
+        "EFTA_TEPA": { "mfnDuty": 4.2, "ftaDuty": 0.0, "rule": "CTSH + 35% VA" },
+        "ASEAN_AIFTA": { "mfnDuty": 10.0, "ftaDuty": 0.0, "rule": "CTSH + 35% RVC" }
+      }
+    },
+    {
+      "hsn": "2001",
+      "title": "Pickles, Chutneys, Preserved Vegetables & Processed Agro Foods",
+      "sector": "Agro & Food Processing",
+      "upHub": "Lucknow / Bareilly / Saharanpur",
+      "indiaExportsUsdM": 495,
+      "yoyGrowthPct": 13.4,
+      "rodtepPct": 1.5,
+      "drawbackPct": 1.2,
+      "topMarkets": [
+        { "country": "United States", "sharePct": 26, "valueUsdM": 128.7 },
+        { "country": "United Arab Emirates", "sharePct": 16, "valueUsdM": 79.2 },
+        { "country": "United Kingdom", "sharePct": 14, "valueUsdM": 69.3 },
+        { "country": "Australia", "sharePct": 10, "valueUsdM": 49.5 },
+        { "country": "Singapore", "sharePct": 7, "valueUsdM": 34.7 }
+      ],
+      "ftaRates": {
+        "UAE_CEPA": { "mfnDuty": 5.0, "ftaDuty": 0.0, "rule": "Wholly Obtained / 40% VA" },
+        "AUS_ECTA": { "mfnDuty": 5.0, "ftaDuty": 0.0, "rule": "Wholly Obtained / 35% QVC" },
+        "ASEAN_AIFTA": { "mfnDuty": 15.0, "ftaDuty": 5.0, "rule": "CTSH + 35% RVC" },
+        "MAURITIUS_CECPA": { "mfnDuty": 15.0, "ftaDuty": 0.0, "rule": "Wholly Obtained / 35% VA" }
+      }
+    }
+  ],
+  "seedBuyers": [
+    {
+      "id": "BUY-1001",
+      "company": "GulfPack Industrial Supplies LLC",
+      "country": "United Arab Emirates",
+      "city": "Jebel Ali Free Zone, Dubai",
+      "hsn": "3919",
+      "productNeed": "Industrial Cloth & BOPP Adhesive Tapes (48mm/72mm)",
+      "fta": "UAE_CEPA",
+      "annualImportUsd": "$450,000+",
+      "contactName": "Tariq Al-Mansoori (Procurement Manager)",
+      "email": "procurement@gulfpack-example.ae",
+      "source": "IIA IEFC / Dubai Trade Delegation (Sample Format — Upload Live CSV in Admin)",
+      "verified": true
+    },
+    {
+      "id": "BUY-1002",
+      "company": "AussiePack & Logistics Pty Ltd",
+      "country": "Australia",
+      "city": "Melbourne, VIC",
+      "hsn": "4819",
+      "productNeed": "5-Ply Export Corrugated Cartons & Adhesive Tapes",
+      "fta": "AUS_ECTA",
+      "annualImportUsd": "$620,000+",
+      "contactName": "David Mitchell (Head of Sourcing)",
+      "email": "sourcing@aussiepack-example.com.au",
+      "source": "India-Australia ECTA Buyer Desk (Sample Format — Upload Live CSV in Admin)",
+      "verified": true
+    },
+    {
+      "id": "BUY-1003",
+      "company": "Al-Noor Elastomers & Seals Trading",
+      "country": "United Arab Emirates",
+      "city": "Sharjah Industrial Area",
+      "hsn": "4016",
+      "productNeed": "Molded Industrial Rubber Gaskets, O-Rings & Anti-Vibration Pads",
+      "fta": "UAE_CEPA",
+      "annualImportUsd": "$380,000+",
+      "contactName": "Imran Siddiqui (Import Director)",
+      "email": "imports@alnoorelastomers-example.ae",
+      "source": "IIA IEFC Trade Desk (Sample Format — Upload Live CSV in Admin)",
+      "verified": true
+    },
+    {
+      "id": "BUY-1004",
+      "company": "Southern Cross Safety Footwear Pty",
+      "country": "Australia",
+      "city": "Sydney, NSW",
+      "hsn": "6403",
+      "productNeed": "Steel-Toe Leather Industrial Safety Boots (ISO 20345)",
+      "fta": "AUS_ECTA",
+      "annualImportUsd": "$950,000+",
+      "contactName": "Sarah Jenkins (Buying Lead)",
+      "email": "buying@southerncrosssafety-example.com.au",
+      "source": "CLE / IEFC Australia Desk (Sample Format — Upload Live CSV in Admin)",
+      "verified": true
+    },
+    {
+      "id": "BUY-1005",
+      "company": "SwissTech Fasteners AG",
+      "country": "Switzerland",
+      "city": "Zurich",
+      "hsn": "7318",
+      "productNeed": "High-Tensile Stainless Steel Bolts, Hex Nuts & Precision Turned Parts",
+      "fta": "EFTA_TEPA",
+      "annualImportUsd": "$780,000+",
+      "contactName": "Lukas Weber (Global Procurement)",
+      "email": "procurement@swisstech-example.ch",
+      "source": "India-EFTA TEPA Engineering Desk (Sample Format — Upload Live CSV in Admin)",
+      "verified": true
+    },
+    {
+      "id": "BUY-1006",
+      "company": "Emirates Switchgear & Power Systems",
+      "country": "United Arab Emirates",
+      "city": "Abu Dhabi",
+      "hsn": "8537",
+      "productNeed": "LT Distribution Panels, Servo Stabilizers & Control Enclosures",
+      "fta": "UAE_CEPA",
+      "annualImportUsd": "$1,200,000+",
+      "contactName": "Rashed Al-Dhaheri (Technical Buyer)",
+      "email": "tenders@emiratesswitchgear-example.ae",
+      "source": "EEPC / IIA IEFC (Sample Format — Upload Live CSV in Admin)",
+      "verified": true
+    }
+  ]
+}
