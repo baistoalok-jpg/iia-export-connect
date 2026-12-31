@@ -487,20 +487,24 @@ app.post('/api/coo/request', (req, res) => {
   res.json({ ok: true, request: item });
 });
 
-// AI Export Pitch Generator
+// Commercial FTA Export Pitch Generator
 app.post('/api/pitch/generate', (req, res) => {
-  const { exporterCompany, buyerCompany, buyerCountry, hsn, productName, ftaName, dutySavedPct } = req.body;
-  const subject = `Direct Indian Manufacturer (HSN ${hsn}) — 0% Import Duty under ${ftaName || 'India FTA'} | ${exporterCompany || 'IIA Verified Exporter'}`;
+  const { exporterCompany, senderName, buyerCompany, buyerContact, buyerCountry, hsn, productName, ftaName, mfnDutyPct = 5, ftaDutyPct = 0 } = req.body;
+  const co = exporterCompany || '[Your Company Name]';
+  const fta = ftaName || 'India Bilateral FTA';
+  const delta = Number((Number(mfnDutyPct) - Number(ftaDutyPct)).toFixed(1));
+  const firstName = String(buyerContact || '').split('(')[0].trim().split(/\s+/)[0] || 'Procurement Team';
+  const subject = `Cutting landed cost on HSN ${hsn} by ${delta}% under ${fta} — ${co}`;
   const body =
-    `Dear ${buyerCompany || 'Procurement Team'},\n\n` +
-    `Greetings from ${exporterCompany || 'our manufacturing facility'} in India (Verified Member — Indian Industries Association, IIA).\n\n` +
-    `We are a direct manufacturer & exporter of ${productName || 'industrial products'} (HSN ${hsn}) and noticed your active sourcing in ${buyerCountry || 'your market'}.\n\n` +
-    `Key Advantage for Your Imports:\n` +
-    `• Preferential FTA Tariff: Eligible for ${dutySavedPct || 'up to 5%–10%'} import duty savings under ${ftaName || 'India Bilateral FTA'} backed by an official Certificate of Origin (COO).\n` +
-    `• Direct Factory Pricing & Strict Quality Compliance (ISO / Export-Grade Packaging).\n` +
-    `• Reliable Dispatch from India (JNPT / Mundra / Air Cargo).\n\n` +
-    `May we share our export catalogue, FOB/CIF quotation, and sample pack for your evaluation?\n\n` +
-    `Warm regards,\n${exporterCompany || 'Export Desk'}\nMember — Indian Industries Association (IIA Export Facilitation Centre)`;
+    `Hi ${firstName},\n\n` +
+    `I came across ${buyerCompany || 'your company'}'s active sourcing in ${buyerCountry || 'your market'} for ${productName || 'industrial products'} (HSN ${hsn}).\n\n` +
+    `If you currently import this category from a non-FTA origin at the standard ${mfnDutyPct}% MFN tariff, qualifying your shipments from India under ${fta} reduces import duty to ${ftaDutyPct}% — an immediate ${delta}% landed-cost saving before commercial price negotiation.\n\n` +
+    `At ${co} (India), we manufacture export-grade HSN ${hsn} lines directly in-house:\n` +
+    `• Seamless Customs Clearance: Full ${fta} origin compliance backed by an official Preferential Certificate of Origin (COO) issued through the Indian Industries Association (IIA).\n` +
+    `• Factory-Direct Quality & OEM Packing: Consistent batch QC, custom branding, and export-grade palletization.\n` +
+    `• Commercial Flexibility: Trial-order MOQs with 18–25 day dispatch from JNPT / Mundra.\n\n` +
+    `If you share your current spec sheet or one benchmark SKU, I will prepare a side-by-side FOB/CIF landed-cost comparison within 24 hours.\n\n` +
+    `Best regards,\n${senderName || '[Your Name, Export Desk]'}\n${co} | India\nMember — Indian Industries Association (IIA Export Facilitation Centre)`;
   res.json({ subject, body });
 });
 

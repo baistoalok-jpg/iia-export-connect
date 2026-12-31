@@ -307,15 +307,25 @@
 
   <!-- PITCH MODAL -->
   <div class="modal-bg" id="pitchModal">
-    <div class="modal">
-      <div style="display:flex;justify-content:space-between;align-items:center;">
-        <h3 style="color:var(--navy);">✉️ AI-Drafted FTA Export Pitch Email</h3>
+    <div class="modal" style="max-width:680px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <h3 style="color:var(--navy);">✉️ Commercial FTA Export Pitch Composer</h3>
         <button class="btn btn-outline btn-sm" onclick="document.getElementById('pitchModal').classList.remove('open')">Close</button>
       </div>
-      <p id="pitchSubject" style="font-size:13px;font-weight:700;margin-top:10px;color:#1e40af;"></p>
-      <textarea id="pitchBody"></textarea>
-      <div style="display:flex;gap:10px;flex-wrap:wrap;">
-        <button class="btn btn-green" onclick="copyPitch()">📋 Copy Email Pitch</button>
+      <div class="form-grid" style="margin-bottom:10px;">
+        <input id="pitchSenderCompany" placeholder="Your Company Name (saved automatically)" oninput="rebuildPitch()" />
+        <input id="pitchSenderName" placeholder="Your Name &amp; Title (e.g., Alok Agarwal, Director)" oninput="rebuildPitch()" />
+        <select id="pitchTone" class="full" onchange="rebuildPitch()">
+          <option value="executive">💼 Executive Landed-Cost Pitch (Duty-Saving &amp; Commercial Terms)</option>
+          <option value="short">⚡ Short &amp; Direct Cold Outreach (90 words, mobile-friendly)</option>
+          <option value="sample">📦 Sample &amp; Supply-Chain Diversification Pitch (Trial Order)</option>
+        </select>
+      </div>
+      <div id="pitchSubject" style="font-size:13px;font-weight:700;padding:8px 10px;background:#eff6ff;border:1px solid #bfdbfe;border-radius:8px;color:#1e3a8a;"></div>
+      <textarea id="pitchBody" style="min-height:255px;font-size:13px;"></textarea>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="btn btn-green" onclick="copyPitch()">📋 Copy Email</button>
+        <button class="btn btn-saffron" onclick="copyWhatsAppPitch()">💬 Copy WhatsApp Pitch</button>
         <a id="pitchMailto" class="btn btn-primary" href="#" style="text-decoration:none;">📧 Open in Mail App</a>
       </div>
     </div>
@@ -550,22 +560,99 @@
       `).join('') || '<p style="color:var(--muted);">No buyers matched this filter. Upload live buyer CSVs in the IEFC Admin tab!</p>';
     }
 
+    let activePitchBuyer = null;
+
     function openPitch(buyerId) {
       const b = buyers.find(x => x.id === buyerId);
       if (!b) return;
-      const fta = ftas.find(f => f.code === b.fta);
+      activePitchBuyer = b;
+      const savedCo = localStorage.getItem('iia_exp_sender_company') || '';
+      const savedName = localStorage.getItem('iia_exp_sender_name') || '';
+      document.getElementById('pitchSenderCompany').value = savedCo;
+      document.getElementById('pitchSenderName').value = savedName;
+      rebuildPitch();
+      document.getElementById('pitchModal').classList.add('open');
+    }
+
+    function rebuildPitch() {
+      const b = activePitchBuyer;
+      if (!b) return;
+      const senderCo = (document.getElementById('pitchSenderCompany').value || '').trim();
+      const senderName = (document.getElementById('pitchSenderName').value || '').trim();
+      if (senderCo) localStorage.setItem('iia_exp_sender_company', senderCo);
+      if (senderName) localStorage.setItem('iia_exp_sender_name', senderName);
+
+      const coLabel = senderCo || '[Your Company Name]';
+      const nameLabel = senderName || '[Your Name, Export Desk]';
+      const tone = document.getElementById('pitchTone').value || 'executive';
+
+      const fta = ftas.find(f => f.code === b.fta) || ftas[0];
       const ftaName = fta ? fta.name : 'India Bilateral FTA';
-      const subject = `Direct Indian Manufacturer (HSN ${b.hsn}) — 0% Import Duty under ${ftaName}`;
-      const body = `Dear ${b.contactName || b.company},\n\nGreetings from India (Verified Member — Indian Industries Association, IIA).\n\nWe are a direct manufacturer & exporter of ${b.productNeed} (HSN ${b.hsn}) and noticed your active sourcing in ${b.country}.\n\nKey Advantage for Your Imports:\n• Preferential FTA Tariff: Eligible for 0% preferential import duty under ${ftaName} backed by an official Certificate of Origin (COO).\n• Direct Factory Pricing & Export-Grade Quality Standards.\n• Fast & Reliable Dispatch from India (JNPT / Mundra / Air Cargo).\n\nMay we share our export catalogue, FOB/CIF quotation, and sample pack for your evaluation?\n\nWarm regards,\n[Your Company Name]\nMember — Indian Industries Association (IIA Export Facilitation Centre)`;
+      const cooType = fta ? fta.cooType : 'Preferential Certificate of Origin (COO)';
+      const hsnItem = hsnCatalog.find(h => h.hsn === String(b.hsn || '').slice(0, 4));
+      const rate = (hsnItem && hsnItem.ftaRates && hsnItem.ftaRates[b.fta]) || { mfnDuty: 5.0, ftaDuty: 0.0, rule: fta ? fta.rulesOfOrigin : 'CTSH + 40% VA' };
+      const dutyDelta = Number((rate.mfnDuty - rate.ftaDuty).toFixed(1));
+      const hub = hsnItem ? hsnItem.upHub : 'Uttar Pradesh, India';
+      const firstName = (b.contactName || '').split('(')[0].trim().split(/\s+/)[0] || 'Procurement Team';
+      const loc = b.city ? `${b.city}, ${b.country}` : b.country;
+
+      let subject = '';
+      let body = '';
+
+      if (tone === 'short') {
+        subject = `HSN ${b.hsn} (${rate.ftaDuty}% duty via ${ftaName}) — sourcing note for ${b.company}`;
+        body =
+          `Hi ${firstName},\n\n` +
+          `We manufacture ${b.productNeed} (HSN ${b.hsn}) in India (${hub}) and noticed ${b.company}'s sourcing in ${loc}.\n\n` +
+          `Under ${ftaName}, Indian shipments qualify for ${rate.ftaDuty}% import duty (vs. ${rate.mfnDuty}% standard MFN tariff) with an official ${cooType} — giving your team an immediate ${dutyDelta}% landed-cost advantage.\n\n` +
+          `If you're open to benchmarking a direct Indian factory alongside your current suppliers, reply with one target SKU or spec sheet and I'll send a clear FOB/CIF quote within 24 hours.\n\n` +
+          `Best regards,\n${nameLabel}\n${coLabel} | Member, Indian Industries Association (IIA)`;
+      } else if (tone === 'sample') {
+        subject = `Sample pack + ${rate.ftaDuty}% ${ftaName} duty option for ${b.productNeed.split(',')[0]} (HSN ${b.hsn})`;
+        body =
+          `Hi ${firstName},\n\n` +
+          `Many importers in ${b.country} are adding a qualified India source for ${b.productNeed} (HSN ${b.hsn}) to lower tariff exposure and de-risk lead times.\n\n` +
+          `At ${coLabel} (${hub}), we supply OEM and private-label buyers with:\n` +
+          `• Duty-Free / Preferential Entry: ${rate.ftaDuty}% duty under ${ftaName} (saving ${dutyDelta}% over ${rate.mfnDuty}% MFN rates), fully documented under ${rate.rule} with an IIA-issued ${cooType}.\n` +
+          `• Pre-Shipment Sample & Trial Runs: Low-MOQ evaluation lots with test reports before you commit to full container volume.\n` +
+          `• Predictable Export Logistics: 18–25 day dispatch via JNPT / Mundra or air freight.\n\n` +
+          `Would it be useful if I courier a complimentary evaluation sample pack to your ${b.city || b.country} office along with our export price list?\n\n` +
+          `Warm regards,\n${nameLabel}\n${coLabel} | India\nVerified Member — Indian Industries Association (IIA Export Facilitation Centre)`;
+      } else {
+        subject = `Cutting landed cost on HSN ${b.hsn} by ${dutyDelta}% under ${ftaName} — ${coLabel}`;
+        body =
+          `Hi ${firstName},\n\n` +
+          `I came across ${b.company}'s active sourcing in ${loc} for ${b.productNeed} (HSN ${b.hsn}).\n\n` +
+          `If you currently import this category from a non-FTA origin at the standard ${rate.mfnDuty}% MFN tariff, qualifying your shipments from India under ${ftaName} reduces import duty to ${rate.ftaDuty}% — an immediate ${dutyDelta}% landed-cost saving before commercial price negotiation.\n\n` +
+          `At ${coLabel} (${hub}, India), we manufacture export-grade HSN ${b.hsn} lines directly in-house:\n` +
+          `• Seamless Customs Clearance: Full ${ftaName} origin compliance (${rate.rule}) backed by an official ${cooType} issued through the Indian Industries Association (IIA).\n` +
+          `• Factory-Direct Quality & OEM Packing: Consistent batch QC, custom branding, and export-grade palletization.\n` +
+          `• Commercial Flexibility: Trial-order MOQs with 18–25 day dispatch from JNPT / Mundra.\n\n` +
+          `If you share your current spec sheet or one benchmark SKU, I will prepare a side-by-side FOB/CIF landed-cost comparison (showing the exact ${ftaName} duty saving) within 24 hours.\n\n` +
+          `Best regards,\n${nameLabel}\n${coLabel} | India\nMember — Indian Industries Association (IIA Export Facilitation Centre)`;
+      }
+
       document.getElementById('pitchSubject').textContent = 'Subject: ' + subject;
       document.getElementById('pitchBody').value = body;
       document.getElementById('pitchMailto').href = `mailto:${encodeURIComponent(b.email || '')}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-      document.getElementById('pitchModal').classList.add('open');
     }
 
     function copyPitch() {
       navigator.clipboard?.writeText(document.getElementById('pitchSubject').textContent + '\n\n' + document.getElementById('pitchBody').value);
-      alert('Export pitch email copied to clipboard!');
+      alert('✅ Export pitch email copied to clipboard!');
+    }
+
+    function copyWhatsAppPitch() {
+      const b = activePitchBuyer;
+      if (!b) return;
+      const coLabel = (document.getElementById('pitchSenderCompany').value || '').trim() || '[Your Company Name]';
+      const fta = ftas.find(f => f.code === b.fta) || ftas[0];
+      const hsnItem = hsnCatalog.find(h => h.hsn === String(b.hsn || '').slice(0, 4));
+      const rate = (hsnItem && hsnItem.ftaRates && hsnItem.ftaRates[b.fta]) || { mfnDuty: 5.0, ftaDuty: 0.0 };
+      const firstName = (b.contactName || '').split('(')[0].trim().split(/\s+/)[0] || 'there';
+      const waMsg = `Hi ${firstName}, I'm reaching out from ${coLabel} (India, IIA Verified Manufacturer). We manufacture ${b.productNeed} (HSN ${b.hsn}). Under ${fta.name}, shipments from India qualify for ${rate.ftaDuty}% import duty (vs ${rate.mfnDuty}% MFN) with an official IIA Certificate of Origin. Would you like a quick FOB/CIF landed-cost quote or sample pack for ${b.company}?`;
+      navigator.clipboard?.writeText(waMsg);
+      alert('✅ Concise WhatsApp pitch copied to clipboard!');
     }
 
     function submitCoo(e) {
