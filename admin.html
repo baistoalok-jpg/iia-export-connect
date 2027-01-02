@@ -112,7 +112,7 @@
   <!-- MAIN ADMIN DASHBOARD -->
   <div id="adminApp" class="container hidden">
 
-    <!-- LIVE PHASE 2 INTEGRATION HEALTH -->
+    <!-- LIVE PHASE 3 INTEGRATION & ACTIVITY HEALTH -->
     <div class="kpi-grid">
       <div class="kpi ok"><span>UN Comtrade + GLEIF 2.5M+</span><strong id="stCore">Checking...</strong></div>
       <div class="kpi ok"><span>Free Website &amp; Email Finder</span><strong id="stFreeEnrich">Live (₹0)</strong></div>
@@ -120,16 +120,93 @@
       <div class="kpi ok"><span>Twilio WhatsApp OTP</span><strong id="stTwilio">Checking...</strong></div>
       <div class="kpi"><span>Live Buyer Directory</span><strong id="stBuyers">0</strong></div>
       <div class="kpi"><span>COO Applications</span><strong id="stCoo">0</strong></div>
+      <div class="kpi ok"><span>Public Actions Logged</span><strong id="stActivity">0</strong></div>
+      <div class="kpi ok"><span>Daily Backups Saved</span><strong id="stBackups">0</strong></div>
     </div>
 
     <div class="tabs">
-      <button class="tab active" onclick="switchAdminTab('csv', this)">📥 Smart Volza / Eximpedia CSV Upload</button>
+      <button class="tab active" onclick="switchAdminTab('activity', this)">📋 Public Portal Activity Log (Detailed)</button>
+      <button class="tab" onclick="switchAdminTab('backups', this)">💾 Daily Backups &amp; Review</button>
+      <button class="tab" onclick="switchAdminTab('csv', this)">📥 Smart Volza / Eximpedia CSV Upload</button>
       <button class="tab" onclick="switchAdminTab('buyers', this)">🎯 Manage Buyer Directory</button>
       <button class="tab" onclick="switchAdminTab('coo', this)">📜 IIA COO Desk &amp; Approvals</button>
     </div>
 
+    <!-- TAB 0: DETAILED PUBLIC PORTAL ACTIVITY AUDIT LOG -->
+    <section id="atab-activity" class="panel">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px;">
+        <div>
+          <h2>Detailed Public Portal Activity Log (Every Member Action Recorded)</h2>
+          <p class="sub" style="margin-bottom:0;">Real-time audit trail of every HSN search, UN Comtrade lookup, FTA calculation, Buyer search, Email enrichment, Pitch generated, COO application, and Export Readiness check performed on the Public Portal.</p>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn btn-primary btn-sm" onclick="refreshAdminData()">🔄 Refresh Live Log</button>
+          <button class="btn btn-green btn-sm" onclick="downloadActivityCsv()">⬇️ Export Activity Log (CSV)</button>
+        </div>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
+        <input id="actFilterDate" type="date" onchange="renderActivityTable()" />
+        <select id="actFilterAction" onchange="renderActivityTable()">
+          <option value="">All Action Types</option>
+          <option>MEMBER_LOGIN</option>
+          <option>OTP_REQUESTED</option>
+          <option>COMTRADE_LOOKUP</option>
+          <option>BUYER_LIVE_SEARCH</option>
+          <option>BUYER_ENRICH_FREE</option>
+          <option>BUYER_SAVED</option>
+          <option>BUYER_STATUS_UPDATED</option>
+          <option>BUYERS_CSV_EXPORTED</option>
+          <option>PITCH_OPENED</option>
+          <option>PITCH_COPIED_EMAIL</option>
+          <option>PITCH_COPIED_WHATSAPP</option>
+          <option>COO_SUBMITTED</option>
+          <option>EXPORT_READINESS_CHECK</option>
+          <option>EXTERNAL_DISCOVERY_CLICK</option>
+          <option>TAB_VIEW</option>
+        </select>
+        <input id="actFilterSearch" placeholder="Filter by phone, HSN, company, country..." oninput="renderActivityTable()" style="flex:1;min-width:200px;" />
+      </div>
+      <div id="activitySummaryBar" style="background:#f8fafc;border:1px solid #cbd5e1;border-radius:10px;padding:10px 12px;font-size:12.5px;margin-bottom:10px;"></div>
+      <div style="overflow-x:auto;max-height:460px;border:1px solid var(--border);border-radius:10px;">
+        <table>
+          <thead><tr><th>Time (IST)</th><th>Action</th><th>Member Mobile</th><th>HSN / Country</th><th>Company</th><th>Detailed Working / Parameters</th></tr></thead>
+          <tbody id="adminActivityBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- TAB B: DAILY BACKUPS & EXPORT READINESS REVIEW -->
+    <section id="atab-backups" class="panel hidden">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
+        <div>
+          <h2>Daily Backup &amp; Review Centre</h2>
+          <p class="sub" style="margin-bottom:0;">Automatic daily snapshots of all Custom Buyers, COO Applications, Export Readiness Assessments, and Public Portal Activity Logs for daily checking &amp; offline review.</p>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn btn-saffron" onclick="createBackupNow()">📸 Take Today's Backup Snapshot Now</button>
+          <button class="btn btn-green" onclick="downloadBackupDate(todayIstDate)">⬇️ Download Today's Full Backup (JSON)</button>
+        </div>
+      </div>
+
+      <h3 style="color:var(--navy);font-size:15px;margin-bottom:6px;">Saved Daily Backup Snapshots</h3>
+      <div style="overflow-x:auto;margin-bottom:22px;">
+        <table>
+          <thead><tr><th>Backup Date (IST)</th><th>Last Updated (IST)</th><th>Trigger</th><th>Size</th><th>Included Records Summary</th><th>Download</th></tr></thead>
+          <tbody id="adminBackupsBody"></tbody>
+        </table>
+      </div>
+
+      <h3 style="color:var(--navy);font-size:15px;margin-bottom:6px;">Phase 3 — Member Export Readiness Assessments</h3>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead><tr><th>Time (IST)</th><th>Company / Phone</th><th>HSN &amp; Target Market</th><th>Planned FOB</th><th>Score &amp; Tier</th><th>Missing Compliance Steps</th></tr></thead>
+          <tbody id="adminReadinessBody"></tbody>
+        </table>
+      </div>
+    </section>
+
     <!-- TAB 1: SMART CSV IMPORTER -->
-    <section id="atab-csv" class="panel">
+    <section id="atab-csv" class="panel hidden">
       <h2>Smart Bulk Importer — Volza, Eximpedia, Embassy &amp; EPC Buyer Lists</h2>
       <p class="sub">Upload any <code>.csv</code> file (supports quoted fields and auto-detects Volza / Eximpedia / IIA column headers like <em>Consignee Name, Buyer Name, Importer, Destination Country, HS Code, Product Description, Email, Value USD</em>). Automatically maps India FTAs and skips duplicates!</p>
 
@@ -199,12 +276,16 @@
     let adminPasscode = sessionStorage.getItem('iia_exp_admin_pass') || '';
     let allBuyers = [];
     let allCoo = [];
+    let allActivity = [];
+    let allBackups = [];
+    let allReadiness = [];
+    let todayIstDate = new Date(Date.now() + 5.5 * 3600 * 1000).toISOString().slice(0, 10);
     let parsedCsvBuyers = [];
 
     function switchAdminTab(id, el) {
       document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
       if (el) el.classList.add('active');
-      ['csv', 'buyers', 'coo'].forEach(t => {
+      ['activity', 'backups', 'csv', 'buyers', 'coo'].forEach(t => {
         document.getElementById('atab-' + t).classList.toggle('hidden', t !== id);
       });
     }
@@ -250,10 +331,14 @@
 
     async function refreshAdminData() {
       try {
-        const [health, buyRes, cooRes] = await Promise.all([
+        const hdr = { 'x-admin-passcode': adminPasscode };
+        const [health, buyRes, cooRes, actRes, bkpRes, rdyRes] = await Promise.all([
           fetch('/api/health').then(r => r.json()),
           fetch('/api/buyers').then(r => r.json()),
-          fetch('/api/coo').then(r => r.json())
+          fetch('/api/coo').then(r => r.json()),
+          fetch('/api/admin/activity?limit=500', { headers: hdr }).then(r => r.ok ? r.json() : { logs: [] }),
+          fetch('/api/admin/backups', { headers: hdr }).then(r => r.ok ? r.json() : { backups: [] }),
+          fetch('/api/admin/readiness', { headers: hdr }).then(r => r.ok ? r.json() : { assessments: [] })
         ]);
         document.getElementById('stCore').textContent = health.comtradeLive && health.gleifLive ? 'Live & Active' : 'Check';
         document.getElementById('stTwilio').textContent = health.twilioConfigured ? 'Live (+91 86018 55549)' : 'Preview Mode';
@@ -267,11 +352,104 @@
         }
         allBuyers = buyRes.buyers || [];
         allCoo = cooRes.requests || [];
+        allActivity = actRes.logs || [];
+        allBackups = bkpRes.backups || [];
+        allReadiness = rdyRes.assessments || [];
+        if (bkpRes.today) todayIstDate = bkpRes.today;
         document.getElementById('stBuyers').textContent = allBuyers.length;
         document.getElementById('stCoo').textContent = allCoo.length;
+        document.getElementById('stActivity').textContent = `${actRes.todayCount || 0} today (${actRes.total || 0} total)`;
+        document.getElementById('stBackups').textContent = `${allBackups.length} day(s)`;
+        document.getElementById('activitySummaryBar').innerHTML =
+          `📊 <strong>Today's Public Activity:</strong> ${actRes.todayCount || 0} action(s) • <strong>Total Logged:</strong> ${actRes.total || 0} • <strong>Unique Logged-in Members:</strong> ${actRes.uniqueMembers || 0} • <strong>Export Readiness Checks:</strong> ${allReadiness.length}`;
+        renderActivityTable();
+        renderBackupsTable();
+        renderReadinessTable();
         renderAdminBuyers();
         renderAdminCoo();
       } catch (_) {}
+    }
+
+    function renderActivityTable() {
+      const fDate = document.getElementById('actFilterDate')?.value || '';
+      const fAct = document.getElementById('actFilterAction')?.value || '';
+      const fQ = (document.getElementById('actFilterSearch')?.value || '').toLowerCase();
+      const list = allActivity.filter(a => {
+        const mD = !fDate || a.date === fDate;
+        const mA = !fAct || a.action === fAct;
+        const mQ = !fQ || (a.memberPhone || '').toLowerCase().includes(fQ) || (a.hsn || '').toLowerCase().includes(fQ) || (a.company || '').toLowerCase().includes(fQ) || (a.country || '').toLowerCase().includes(fQ) || (a.details || '').toLowerCase().includes(fQ);
+        return mD && mA && mQ;
+      });
+      document.getElementById('adminActivityBody').innerHTML = list.map(a => `
+        <tr>
+          <td style="white-space:nowrap;font-size:11.5px;">${a.istTime || a.timestamp}</td>
+          <td><span class="pill pill-blue">${a.action}</span><br/><span style="font-size:10.5px;color:var(--muted);">${a.category || ''}</span></td>
+          <td><strong>${a.memberPhone || 'Guest'}</strong></td>
+          <td>${a.hsn ? '<span class="pill pill-amber">HSN ' + a.hsn + '</span> ' : ''}${a.country || '—'}</td>
+          <td>${a.company || '—'}</td>
+          <td style="font-size:12px;">${a.details || '—'}</td>
+        </tr>
+      `).join('') || '<tr><td colspan="6" style="color:var(--muted);">No public portal activity matched this filter yet.</td></tr>';
+    }
+
+    async function downloadActivityCsv() {
+      const r = await fetch('/api/admin/activity/csv', { headers: { 'x-admin-passcode': adminPasscode } });
+      if (!r.ok) return alert('Could not download activity CSV.');
+      const blob = await r.blob();
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `iia-export-activity-${todayIstDate}.csv`;
+      a.click();
+    }
+
+    function renderBackupsTable() {
+      document.getElementById('adminBackupsBody').innerHTML = allBackups.map(b => {
+        const s = b.summary || {};
+        return `
+          <tr>
+            <td><strong>${b.date}</strong></td>
+            <td style="font-size:12px;">${b.generatedAtIst}</td>
+            <td><span class="pill pill-blue">${b.trigger}</span></td>
+            <td>${b.sizeKb} KB</td>
+            <td style="font-size:12px;">Buyers: <strong>${s.totalCustomBuyers || 0}</strong> • COOs: <strong>${s.totalCooRequests || 0}</strong> • Readiness: <strong>${s.totalReadinessAssessments || 0}</strong> • Activity Events: <strong>${s.totalActivityEvents || 0}</strong> (${s.todayActivityEvents || 0} today)</td>
+            <td><button class="btn btn-green btn-sm" onclick="downloadBackupDate('${b.date}')">⬇️ Download JSON</button></td>
+          </tr>
+        `;
+      }).join('') || '<tr><td colspan="6" style="color:var(--muted);">No backups yet. Click "Take Today\'s Backup Snapshot Now" above.</td></tr>';
+    }
+
+    async function createBackupNow() {
+      const r = await fetch('/api/admin/backup/create', { method: 'POST', headers: { 'x-admin-passcode': adminPasscode } });
+      const d = await r.json();
+      if (r.ok && d.ok) {
+        alert(`✅ Daily backup snapshot saved for ${d.date} (${d.generatedAtIst})!`);
+        await refreshAdminData();
+      } else {
+        alert(d.error || 'Backup failed.');
+      }
+    }
+
+    async function downloadBackupDate(date) {
+      const r = await fetch(`/api/admin/backups/${encodeURIComponent(date)}/download`, { headers: { 'x-admin-passcode': adminPasscode } });
+      if (!r.ok) return alert('Backup not found for ' + date);
+      const blob = await r.blob();
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `iia-export-connect-backup-${date}.json`;
+      a.click();
+    }
+
+    function renderReadinessTable() {
+      document.getElementById('adminReadinessBody').innerHTML = allReadiness.map(r => `
+        <tr>
+          <td style="white-space:nowrap;font-size:11.5px;">${r.istTime || r.createdAt}</td>
+          <td><strong>${r.companyName}</strong><br/><span style="font-size:11px;color:var(--muted);">📱 ${r.memberPhone}</span></td>
+          <td>${r.hsn ? 'HSN ' + r.hsn + ' • ' : ''}${r.targetMarket}</td>
+          <td>$${Number(r.plannedFobUsd || 0).toLocaleString()}</td>
+          <td><span class="pill ${r.scorePct >= 85 ? 'pill-green' : 'pill-amber'}">${r.scorePct}% — ${r.tier}</span></td>
+          <td style="font-size:11.5px;">${(r.missingSteps || []).slice(0, 3).join('; ') || 'All Complete'}</td>
+        </tr>
+      `).join('') || '<tr><td colspan="6" style="color:var(--muted);">No Export Readiness assessments submitted yet.</td></tr>';
     }
 
     // RFC-4180 CSV parser (handles quoted commas)

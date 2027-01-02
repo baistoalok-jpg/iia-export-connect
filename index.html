@@ -121,7 +121,7 @@
       </div>
     </div>
     <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
-      <span class="badge-live">● Phase 2 Live • 2.5M+ Buyers &amp; 5,000+ HSN</span>
+      <span class="badge-live">● Phase 3 Live • Compliance, 2.5M+ Buyers &amp; 5,000+ HSN</span>
       <button id="memberAuthBtn" class="btn btn-saffron btn-sm" onclick="openOtpModal()">🔐 Member WhatsApp OTP Login</button>
       <a href="/admin" class="btn btn-outline btn-sm" style="background:rgba(255,255,255,0.12);color:#fff;border-color:rgba(255,255,255,0.35);text-decoration:none;">🛡️ IEFC Admin Portal</a>
     </div>
@@ -140,6 +140,7 @@
       <button class="tab" onclick="switchTab('fta', this)">🌍 India FTA Duty Calculator</button>
       <button class="tab" onclick="switchTab('buyers', this)">🎯 Foreign Buyer Leads</button>
       <button class="tab" onclick="switchTab('coo', this)">📜 Apply IIA COO</button>
+      <button class="tab" onclick="switchTab('readiness', this)">✅ Export Readiness &amp; Compliance</button>
     </div>
 
     <!-- TAB 1: HSN EXPORT INTELLIGENCE -->
@@ -271,6 +272,43 @@
       </form>
       <div id="cooConfirm" class="hidden" style="margin-top:14px;background:#ecfdf5;border:1px solid #16a34a;padding:12px;border-radius:10px;color:#14532d;font-size:13px;"></div>
     </section>
+
+    <!-- TAB 5 (PHASE 3): EXPORT READINESS, COMPLIANCE & MYIIA INTEGRATION -->
+    <section id="tab-readiness" class="panel hidden">
+      <h2>Export Readiness &amp; Compliance Assistant (Phase 3 — IEC, AD Code, LUT, RoDTEP, ECGC &amp; Finance)</h2>
+      <p class="sub">Check off the registrations your enterprise already has to calculate your <strong>Export Readiness Score</strong>, get your step-by-step compliance checklist, and estimate <strong>ECGC Credit Insurance &amp; Export Finance</strong>.</p>
+
+      <div class="split">
+        <div>
+          <div class="form-grid" style="margin-bottom:14px;">
+            <input id="rdyCompany" placeholder="Your Company / Unit Name" />
+            <input id="rdyHsn" placeholder="Primary HSN Code (e.g., 6402, 3919)" />
+            <input id="rdyMarket" value="United Arab Emirates" placeholder="Target Export Country" />
+            <input id="rdyFob" type="number" value="50000" placeholder="Planned Shipment FOB (USD $)" />
+          </div>
+          <div style="font-size:13px;font-weight:700;color:var(--navy);margin-bottom:8px;">Tick the Export Registrations &amp; Compliance You Already Have:</div>
+          <div id="readinessChecklist" style="display:flex;flex-direction:column;gap:8px;margin-bottom:14px;"></div>
+          <button class="btn btn-green" style="width:100%;" onclick="runReadinessAssessment()">✅ Calculate My Export Readiness Score &amp; Action Plan</button>
+        </div>
+
+        <div>
+          <div id="readinessResultBox" class="calc-result" style="margin-bottom:14px;">
+            <strong style="color:var(--navy);font-size:15px;">Your Export Readiness Report</strong>
+            <p style="font-size:13px;color:var(--muted);margin-top:6px;">Tick your completed registrations on the left and click <strong>Calculate My Export Readiness Score</strong> to generate your compliance roadmap, ECGC cover estimate, and PCFC working capital estimate.</p>
+          </div>
+
+          <div style="background:#0b2247;color:#fff;border-radius:12px;padding:16px;">
+            <div style="font-size:14px;font-weight:700;color:#fbbf24;margin-bottom:6px;">📱 MYIIA &amp; IIA Export Facilitation Ecosystem</div>
+            <p style="font-size:12.5px;color:#cbd5e1;line-height:1.5;margin-bottom:10px;">Connected with <strong>Indian Industries Association (IIA)</strong> Head Office Lucknow &amp; Chapter Desks for Preferential Certificate of Origin (COO), MAI Trade Fair Subsidies, and MSME Export Handholding.</p>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <a href="https://www.iiaonline.in/" target="_blank" rel="noopener" class="btn btn-saffron btn-sm" style="text-decoration:none;">🌐 IIA Official / MYIIA Portal</a>
+              <a href="https://www.dgft.gov.in/" target="_blank" rel="noopener" class="btn btn-outline btn-sm" style="background:rgba(255,255,255,0.12);color:#fff;border-color:rgba(255,255,255,0.3);text-decoration:none;">🏛️ DGFT (e-IEC / RoDTEP)</a>
+              <a href="https://www.ecgc.in/" target="_blank" rel="noopener" class="btn btn-outline btn-sm" style="background:rgba(255,255,255,0.12);color:#fff;border-color:rgba(255,255,255,0.3);text-decoration:none;">🛡️ ECGC Credit Cover</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
   </div>
 
   <!-- MEMBER WHATSAPP OTP LOGIN MODAL -->
@@ -360,15 +398,34 @@
     let cooRequests = JSON.parse(localStorage.getItem('iia_exp_coo') || '[]');
     const isHttp = window.location.protocol.startsWith('http');
 
+    function logPublicAction(action, category, meta = {}) {
+      if (!isHttp) return;
+      fetch('/api/activity/log', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'x-member-phone': memberPhone || '' },
+        body: JSON.stringify({
+          action,
+          category,
+          memberPhone: memberPhone || '',
+          hsn: meta.hsn || '',
+          country: meta.country || '',
+          company: meta.company || '',
+          details: meta.details || ''
+        })
+      }).catch(() => {});
+    }
+
     function switchTab(id, el) {
       document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
       if (el) el.classList.add('active');
-      ['hsn', 'fta', 'buyers', 'coo'].forEach(t => {
+      ['hsn', 'fta', 'buyers', 'coo', 'readiness'].forEach(t => {
         const sec = document.getElementById('tab-' + t);
         if (sec) sec.classList.toggle('hidden', t !== id);
       });
       if (id === 'fta') runFtaCalc();
       if (id === 'buyers') renderBuyers();
+      if (id === 'readiness') renderReadinessChecklist();
+      logPublicAction('TAB_VIEW', 'NAVIGATION', { details: `Opened tab: ${id}` });
     }
 
     function renderHsnCards() {
@@ -532,6 +589,8 @@
     function setBuyerStatus(buyerId, status) {
       buyerStatuses[buyerId] = status;
       localStorage.setItem('iia_exp_buyer_status', JSON.stringify(buyerStatuses));
+      const b = buyers.find(x => x.id === buyerId);
+      logPublicAction('BUYER_STATUS_UPDATED', 'BUYERS', { hsn: b?.hsn || '', country: b?.country || '', company: b?.company || '', details: `Outreach status changed to: ${status}` });
     }
 
     function getFilteredBuyers() {
@@ -659,6 +718,7 @@
       a.href = URL.createObjectURL(blob);
       a.download = `iia-export-buyers-${new Date().toISOString().slice(0,10)}.csv`;
       a.click();
+      logPublicAction('BUYERS_CSV_EXPORTED', 'BUYERS', { details: `Exported ${list.length} buyer leads to CSV` });
     }
 
     async function discoverLiveGlobalBuyers(page = 1) {
@@ -705,6 +765,7 @@
       document.getElementById('pitchSenderName').value = savedName;
       rebuildPitch();
       document.getElementById('pitchModal').classList.add('open');
+      logPublicAction('PITCH_OPENED', 'PITCH', { hsn: b.hsn, country: b.country, company: b.company, details: `Opened FTA pitch composer (${b.fta})` });
     }
 
     function rebuildPitch() {
@@ -772,6 +833,7 @@
 
     function copyPitch() {
       navigator.clipboard?.writeText(document.getElementById('pitchSubject').textContent + '\n\n' + document.getElementById('pitchBody').value);
+      logPublicAction('PITCH_COPIED_EMAIL', 'PITCH', { hsn: activePitchBuyer?.hsn || '', country: activePitchBuyer?.country || '', company: activePitchBuyer?.company || '', details: 'Copied FTA Export Pitch Email' });
       alert('✅ Export pitch email copied to clipboard!');
     }
 
@@ -785,6 +847,7 @@
       const firstName = (b.contactName || '').split('(')[0].trim().split(/\s+/)[0] || 'there';
       const waMsg = `Hi ${firstName}, I'm reaching out from ${coLabel} (India, IIA Verified Manufacturer). We manufacture ${b.productNeed} (HSN ${b.hsn}). Under ${fta.name}, shipments from India qualify for ${rate.ftaDuty}% import duty (vs ${rate.mfnDuty}% MFN) with an official IIA Certificate of Origin. Would you like a quick FOB/CIF landed-cost quote or sample pack for ${b.company}?`;
       navigator.clipboard?.writeText(waMsg);
+      logPublicAction('PITCH_COPIED_WHATSAPP', 'PITCH', { hsn: b.hsn, country: b.country, company: b.company, details: 'Copied FTA WhatsApp Pitch' });
       alert('✅ Concise WhatsApp pitch copied to clipboard!');
     }
 
@@ -865,6 +928,7 @@
         url = `https://www.indiantradeportal.in/`;
       }
       window.open(url, '_blank', 'noopener');
+      logPublicAction('EXTERNAL_DISCOVERY_CLICK', 'BUYERS', { hsn: hsnDigits, country, details: `Opened ${provider} for "${keyword}"` });
     }
 
     async function enrichApolloBuyers() {
@@ -1015,10 +1079,83 @@
       } catch (_) {}
     }
 
+    // PHASE 3: EXPORT READINESS & COMPLIANCE ASSISTANT
+    let compliancePillars = [
+      { id: 'iec', title: '1. Import Export Code (IEC) — DGFT', authority: 'DGFT', cost: '₹500', timeline: '1–2 Days', summary: 'Mandatory 10-digit PAN-based registration before first export invoice.', url: 'https://www.dgft.gov.in/' },
+      { id: 'adcode', title: '2. Bank AD Code & Port Registration (ICEGATE)', authority: 'Customs / ICEGATE', cost: 'Free', timeline: '2–4 Days', summary: 'Register 14-digit Bank AD Code once on ICEGATE for Shipping Bills & Drawback.', url: 'https://www.icegate.gov.in/' },
+      { id: 'lut', title: '3. GST LUT (0% IGST Export — Form RFD-11)', authority: 'GST Portal', cost: '₹0', timeline: 'Instant', summary: 'Export without blocking 18% IGST working capital.', url: 'https://www.gst.gov.in/' },
+      { id: 'rcmc', title: '4. IIA Membership & EPC RCMC', authority: 'IIA IEFC / DGFT', cost: 'Nominal Annual', timeline: '3–5 Days', summary: 'Required for Preferential COO, MAI subsidies & export promotion schemes.', url: 'https://www.iiaonline.in/' },
+      { id: 'rodtep', title: '5. RoDTEP & Duty Drawback Setup', authority: 'ICEGATE', cost: 'Free', timeline: 'Auto-credit', summary: 'Recover 2.5%–5.5% of FOB value on every export shipment.', url: 'https://www.icegate.gov.in/' },
+      { id: 'ecgc', title: '6. ECGC Export Credit Risk Insurance', authority: 'ECGC Ltd (GOI)', cost: '~0.6% FOB', timeline: '3–7 Days', summary: 'Protects up to 85% against overseas buyer default.', url: 'https://www.ecgc.in/' },
+      { id: 'finance', title: '7. Pre/Post-Shipment Export Finance (PCFC/EPC)', authority: 'Banks / SIDBI', cost: 'Subsidised Rate', timeline: '7–15 Days', summary: 'Working capital financing against confirmed export PO or LC.', url: 'https://www.sidbi.in/' },
+      { id: 'coo', title: '8. IIA Preferential Certificate of Origin (COO)', authority: 'IIA IEFC Desk', cost: 'Member Fee', timeline: 'Same Day', summary: 'Enables 0% FTA import duty for your overseas buyer.', url: 'https://www.iiaonline.in/' }
+    ];
+
+    function renderReadinessChecklist() {
+      const box = document.getElementById('readinessChecklist');
+      if (!box) return;
+      box.innerHTML = compliancePillars.map(p => `
+        <label style="display:flex;gap:10px;align-items:flex-start;padding:10px;border:1px solid #cbd5e1;border-radius:10px;background:#fafcff;cursor:pointer;">
+          <input type="checkbox" class="rdy-chk" value="${p.id}" style="margin-top:3px;width:16px;height:16px;" />
+          <div style="flex:1;">
+            <div style="font-size:13px;font-weight:700;color:var(--navy);">${p.title}</div>
+            <div style="font-size:11.5px;color:var(--muted);margin-top:2px;">${p.summary}</div>
+            <div style="font-size:11px;color:#0f766e;margin-top:3px;">🏛️ ${p.authority} • 💰 ${p.cost} • ⏱️ ${p.timeline}</div>
+          </div>
+        </label>
+      `).join('');
+    }
+
+    async function runReadinessAssessment() {
+      const completedIds = Array.from(document.querySelectorAll('.rdy-chk:checked')).map(c => c.value);
+      const payload = {
+        companyName: (document.getElementById('rdyCompany').value || '').trim() || 'IIA Member Unit',
+        memberPhone: memberPhone || '',
+        hsn: (document.getElementById('rdyHsn').value || '').trim(),
+        targetMarket: (document.getElementById('rdyMarket').value || '').trim() || 'United Arab Emirates',
+        plannedFobUsd: Number(document.getElementById('rdyFob').value) || 50000,
+        completedIds
+      };
+      const out = document.getElementById('readinessResultBox');
+      out.innerHTML = '⏳ Evaluating your export readiness & compliance roadmap...';
+      try {
+        const r = await fetch('/api/compliance/assess', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'x-member-phone': memberPhone || '' },
+          body: JSON.stringify(payload)
+        });
+        const d = await r.json();
+        if (!r.ok || !d.ok) throw new Error('Assessment failed');
+        const a = d.assessment;
+        const fin = d.financeEstimate;
+        const missingHtml = (d.missingPillars || []).length
+          ? d.missingPillars.map(m => `<li style="margin-bottom:5px;"><strong>${m.title}</strong> (${m.timeline}) — <a href="${m.url}" target="_blank" rel="noopener" style="color:#1d4ed8;font-weight:600;">Open Official Portal →</a></li>`).join('')
+          : '<li style="color:#15803d;font-weight:700;">🎉 All 8 statutory &amp; compliance pillars completed! You are ready to ship immediately.</li>';
+        out.innerHTML = `
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+            <strong style="color:var(--navy);font-size:16px;">Readiness Score: ${a.scorePct}%</strong>
+            <span class="pill ${a.scorePct >= 85 ? 'pill-green' : 'pill-amber'}">${a.tier}</span>
+          </div>
+          <div style="font-size:12.5px;color:var(--muted);margin-bottom:10px;">${a.companyName} • Target: ${a.targetMarket} • Planned FOB: $${fin.plannedFobUsd.toLocaleString()}</div>
+          <div class="calc-row"><span>Completed Compliance Steps</span><strong>${a.completedCount} / ${a.totalPillars}</strong></div>
+          <div class="calc-row"><span>Est. Bank Export Working Capital (PCFC 75%)</span><strong>₹${fin.estWorkingCapitalInrLakh} Lakh</strong></div>
+          <div class="calc-row"><span>Est. ECGC Credit Cover (85% of Invoice)</span><strong>$${fin.estEcgcCoverUsd.toLocaleString()}</strong></div>
+          <div class="calc-row"><span>Est. ECGC Insurance Premium (~0.6%)</span><strong>~$${fin.estEcgcPremiumUsd.toLocaleString()}</strong></div>
+          <div style="margin-top:12px;">
+            <div style="font-size:12.5px;font-weight:700;color:var(--navy);margin-bottom:6px;">📋 Next Compliance Action Steps:</div>
+            <ul style="padding-left:18px;font-size:12px;line-height:1.45;">${missingHtml}</ul>
+          </div>
+        `;
+      } catch (_) {
+        out.innerHTML = 'ℹ️ Could not compute readiness score right now. Please try again.';
+      }
+    }
+
     initSelectors();
     renderHsnCards();
     runFtaCalc();
     renderBuyers();
+    renderReadinessChecklist();
     updateAuthUi();
     hydrateFromServer();
   </script>

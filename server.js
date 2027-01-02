@@ -20,6 +20,9 @@ const CATALOG = JSON.parse(fs.readFileSync(path.join(DATA_DIR, 'hsn_fta_catalog.
 
 const BUYERS_FILE = path.join(DATA_DIR, 'buyers_live.json');
 const COO_FILE = path.join(DATA_DIR, 'coo_requests.json');
+const ACTIVITY_FILE = path.join(DATA_DIR, 'activity_log.json');
+const READINESS_FILE = path.join(DATA_DIR, 'readiness_assessments.json');
+const BACKUPS_DIR = path.join(DATA_DIR, 'backups');
 
 function readJson(file, fallback) {
   try {
@@ -30,6 +33,86 @@ function readJson(file, fallback) {
 function writeJson(file, data) {
   fs.mkdirSync(path.dirname(file), { recursive: true });
   fs.writeFileSync(file, JSON.stringify(data, null, 2), 'utf8');
+}
+
+function getIstDateStr(d = new Date()) {
+  const ist = new Date(d.getTime() + 5.5 * 60 * 60 * 1000);
+  return ist.toISOString().slice(0, 10);
+}
+function getIstTimestamp(d = new Date()) {
+  const ist = new Date(d.getTime() + 5.5 * 60 * 60 * 1000);
+  return ist.toISOString().replace('T', ' ').slice(0, 19) + ' IST';
+}
+
+function recordActivity({ action, category = 'PUBLIC', memberPhone = '', hsn = '', country = '', company = '', details = '', req = null }) {
+  try {
+    const list = readJson(ACTIVITY_FILE, []);
+    const phone = cleanPhone10(memberPhone || req?.headers?.['x-member-phone'] || req?.body?.phone || '') || 'Guest';
+    const ip = req ? String(req.headers['x-forwarded-for'] || req.socket?.remoteAddress || '').split(',')[0].trim() : '';
+    const entry = {
+      id: `ACT-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
+      timestamp: new Date().toISOString(),
+      istTime: getIstTimestamp(),
+      date: getIstDateStr(),
+      category,
+      action,
+      memberPhone: phone,
+      hsn: String(hsn || '').trim(),
+      country: String(country || '').trim(),
+      company: String(company || '').trim(),
+      details: String(details || '').slice(0, 400),
+      ip
+    };
+    list.unshift(entry);
+    if (list.length > 5000) list.length = 5000;
+    writeJson(ACTIVITY_FILE, list);
+    return entry;
+  } catch (_) {
+    return null;
+  }
+}
+
+function createDailyBackup(trigger = 'auto') {
+  try {
+    fs.mkdirSync(BACKUPS_DIR, { recursive: true });
+    const today = getIstDateStr();
+    const customBuyers = readJson(BUYERS_FILE, []);
+    const cooRequests = readJson(COO_FILE, []);
+    const activityLogs = readJson(ACTIVITY_FILE, []);
+    const readinessAssessments = readJson(READINESS_FILE, []);
+    const todayLogs = activityLogs.filter((a) => a.date === today);
+    const uniqueMembersToday = Array.from(new Set(todayLogs.map((a) => a.memberPhone).filter((p) => p && p !== 'Guest'))).length;
+    const hsnCounts = {};
+    todayLogs.forEach((a) => {
+      if (a.hsn) hsnCounts[a.hsn] = (hsnCounts[a.hsn] || 0) + 1;
+    });
+    const topHsns = Object.entries(hsnCounts).sort((a, b) => b[1] - a[1]).slice(0, 5).map(([hsn, count]) => ({ hsn, count }));
+
+    const snapshot = {
+      date: today,
+      generatedAt: new Date().toISOString(),
+      generatedAtIst: getIstTimestamp(),
+      trigger,
+      summary: {
+        totalCustomBuyers: customBuyers.length,
+        totalCooRequests: cooRequests.length,
+        totalReadinessAssessments: readinessAssessments.length,
+        totalActivityEvents: activityLogs.length,
+        todayActivityEvents: todayLogs.length,
+        uniqueMembersToday,
+        topHsns
+      },
+      customBuyers,
+      cooRequests,
+      readinessAssessments,
+      activityLogs
+    };
+    const file = path.join(BACKUPS_DIR, `backup-${today}.json`);
+    writeJson(file, snapshot);
+    return snapshot;
+  } catch (_) {
+    return null;
+  }
 }
 
 // In-memory OTP store
@@ -84,19 +167,35 @@ async function sendTwilioWhatsAppOtp(phone10, otp) {
 // Health check
 app.get('/api/health', (req, res) => {
   const customBuyers = readJson(BUYERS_FILE, []);
+  const activityLogs = readJson(ACTIVITY_FILE, []);
+  const readiness = readJson(READINESS_FILE, []);
+  const backups = fs.existsSync(BACKUPS_DIR) ? fs.readdirSync(BACKUPS_DIR).filter((f) => f.endsWith('.json')) : [];
   res.json({
     ok: true,
     app: 'IIA Export Connect (IEFC) API',
-    phase: 'Phase 2 Live (Global Buyer Discovery + Contact Enrichment + Smart CSV)',
+    phase: 'Phase 3 Live (Export Readiness + Activity Audit Log + Daily Backups)',
     twilioConfigured: Boolean(process.env.TWILIO_ACCOUNT_SID && process.env.TWILIO_AUTH_TOKEN),
     apolloConfigured: Boolean(process.env.APOLLO_API_KEY),
     gleifLive: true,
     freeEnrichmentLive: true,
     comtradeLive: true,
+    phase3ComplianceLive: true,
+    dailyBackupLive: true,
     hsnCount: CATALOG.hsnCatalog.length,
     ftaCount: CATALOG.ftas.length,
-    customBuyersCount: customBuyers.length
+    customBuyersCount: customBuyers.length,
+    activityEventsCount: activityLogs.length,
+    readinessCount: readiness.length,
+    backupsCount: backups.length
   });
+});
+
+// Public Activity Telemetry Endpoint (logs every public portal interaction in detail)
+app.post('/api/activity/log', (req, res) => {
+  const { action, category = 'PUBLIC', memberPhone = '', hsn = '', country = '', company = '', details = '' } = req.body || {};
+  if (!action) return res.status(400).json({ ok: false, error: 'action is required' });
+  const entry = recordActivity({ action, category, memberPhone, hsn, country, company, details, req });
+  res.json({ ok: true, id: entry?.id || null });
 });
 
 // OTP Request & Verify
@@ -106,6 +205,7 @@ app.post('/api/auth/request-otp', async (req, res) => {
   const otp = String(Math.floor(1000 + Math.random() * 9000));
   otpStore.set(phone10, { otp, expiresAt: Date.now() + 10 * 60 * 1000 });
   const wa = await sendTwilioWhatsAppOtp(phone10, otp);
+  recordActivity({ action: 'OTP_REQUESTED', category: 'AUTH', memberPhone: phone10, details: `Delivery: ${wa.sent ? wa.provider : 'preview'}`, req });
   res.json({
     ok: true,
     phone: phone10,
@@ -125,6 +225,7 @@ app.post('/api/auth/verify-otp', (req, res) => {
     return res.status(401).json({ error: 'Invalid or expired OTP.' });
   }
   otpStore.delete(phone10);
+  recordActivity({ action: 'MEMBER_LOGIN', category: 'AUTH', memberPhone: phone10, details: 'Verified WhatsApp OTP login', req });
   res.json({ ok: true, token: `iia-exp-${phone10}-${Date.now()}`, phone: phone10 });
 });
 
@@ -284,6 +385,7 @@ async function fetchComtradeYear(hsn, year) {
 app.get('/api/comtrade/:hsn', async (req, res) => {
   const hsn = String(req.params.hsn || '').replace(/\D/g, '').slice(0, 6);
   if (hsn.length < 4) return res.status(400).json({ error: 'Enter at least a 4-digit HSN code.' });
+  recordActivity({ action: 'COMTRADE_LOOKUP', category: 'HSN_DATA', hsn, details: `Live UN Comtrade lookup for HSN ${hsn}`, req });
 
   const cached = comtradeCache.get(hsn);
   if (cached && cached.expiresAt > Date.now()) {
@@ -487,6 +589,8 @@ app.post('/api/buyers/save', (req, res) => {
     existing.unshift(record);
   }
   writeJson(BUYERS_FILE, existing);
+  recordActivity({ action: 'BUYER_SAVED', category: 'BUYERS', hsn: record.hsn, country: record.country, company: record.company, details: `Saved to IIA Buyer Directory (${record.fta})`, req });
+  createDailyBackup('buyer_save');
   res.json({ ok: true, saved: record, totalCustom: existing.length });
 });
 
@@ -524,6 +628,7 @@ app.get('/api/buyers/discover-live', async (req, res) => {
   const countryName = String(req.query.country || '').trim();
   const page = Math.max(1, Math.min(20, Number(req.query.page) || 1));
   const hsnDigits = rawQ.replace(/\D/g, '').slice(0, 6);
+  recordActivity({ action: 'BUYER_LIVE_SEARCH', category: 'BUYERS', hsn: hsnDigits, country: countryName || 'Top 15 Markets', details: `Query="${rawQ}", Page=${page}`, req });
   const hsn4 = hsnDigits.slice(0, 4);
 
   let keyword = rawQ;
@@ -652,20 +757,27 @@ app.post('/api/buyers/enrich-free', async (req, res) => {
   let matchedName = company;
 
   if (!domain && cleanName) {
-    try {
-      const r = await fetch(`https://autocomplete.clearbit.com/v1/companies/suggest?query=${encodeURIComponent(cleanName)}`, {
-        headers: { 'User-Agent': 'IIA-Export-Connect/1.0' },
-        signal: AbortSignal.timeout(6000)
-      });
-      if (r.ok) {
-        const list = await r.json();
-        if (Array.isArray(list) && list.length) {
-          domain = list[0].domain || '';
-          logo = list[0].logo || '';
-          matchedName = list[0].name || company;
+    const candidates = [
+      cleanName,
+      cleanName.replace(/\b(trading|imports?|exports?|supplies|enterprises?|industries|international|global|worldwide|group|holdings?|logistics|distribution|distributors?|footwear|packaging|rubber|leather|hardware|systems?)\b/gi, '').replace(/\s+/g, ' ').trim()
+    ].filter((v, idx, arr) => v && v.length >= 3 && arr.indexOf(v) === idx);
+    for (const qName of candidates) {
+      try {
+        const r = await fetch(`https://autocomplete.clearbit.com/v1/companies/suggest?query=${encodeURIComponent(qName)}`, {
+          headers: { 'User-Agent': 'IIA-Export-Connect/1.0' },
+          signal: AbortSignal.timeout(6000)
+        });
+        if (r.ok) {
+          const list = await r.json();
+          if (Array.isArray(list) && list.length) {
+            domain = list[0].domain || '';
+            logo = list[0].logo || '';
+            matchedName = list[0].name || company;
+            if (domain) break;
+          }
         }
-      }
-    } catch (_) {}
+      } catch (_) {}
+    }
   }
 
   let verifiedEmails = [];
@@ -712,6 +824,7 @@ app.post('/api/buyers/enrich-free', async (req, res) => {
     linkedinUrl: `https://www.linkedin.com/search/results/people/?keywords=${encodeURIComponent(`"${cleanName || company}" ("Procurement" OR "Import" OR "Sourcing" OR "Buyer")`)}`
   };
   freeEnrichCache.set(cacheKey, { payload, expiresAt: Date.now() + 12 * 60 * 60 * 1000 });
+  recordActivity({ action: 'BUYER_ENRICH_FREE', category: 'BUYERS', country, company, details: `Domain: ${domain || 'none'} | Public emails: ${verifiedEmails.length}`, req });
   return res.json(payload);
 });
 
@@ -798,6 +911,8 @@ app.post('/api/coo/request', (req, res) => {
   };
   list.unshift(item);
   writeJson(COO_FILE, list);
+  recordActivity({ action: 'COO_SUBMITTED', category: 'COO', memberPhone: item.phone, hsn: item.hsn, country: item.destinationCountry, company: item.companyName, details: `Ref ${item.refNo} | ${item.ftaCode} | FOB $${item.invoiceValueUsd}`, req });
+  createDailyBackup('coo_submit');
   res.json({ ok: true, request: item });
 });
 
@@ -843,6 +958,160 @@ app.patch('/api/admin/coo/:refNo', requireAdmin, (req, res) => {
   res.json({ ok: true, request: list[idx] });
 });
 
+// Phase 3: Export Readiness, Compliance Assistant & MYIIA Integration
+const COMPLIANCE_PILLARS = [
+  { id: 'iec', code: 'IEC', title: '1. Import Export Code (IEC) — DGFT', authority: 'DGFT (dgft.gov.in)', cost: '₹500 Govt Fee', timeline: '1–2 Days (Instant e-IEC)', summary: 'Mandatory 10-digit PAN-based registration required before your first export invoice or customs shipping bill. Must be renewed/updated annually between April–June.', url: 'https://www.dgft.gov.in/' },
+  { id: 'adcode', code: 'AD_CODE', title: '2. Bank AD Code & Port Registration (ICEGATE)', authority: 'Customs / ICEGATE', cost: 'Free (Bank Letter)', timeline: '2–4 Working Days', summary: 'Obtain a 14-digit Authorized Dealer (AD) Code letter from your current account bank and register it once on ICEGATE for the port (e.g., JNPT, Mundra, ICD Kanpur/Dadri) so Shipping Bills & Drawback credit automatically.', url: 'https://www.icegate.gov.in/' },
+  { id: 'lut', code: 'GST_LUT', title: '3. GST LUT (Letter of Undertaking — 0% IGST Export)', authority: 'GST Portal (gst.gov.in)', cost: '₹0 (Online Form RFD-11)', timeline: 'Instant Auto-Approval', summary: 'Export without paying 18% IGST upfront (blocking working capital). File Form GST RFD-11 once every financial year.', url: 'https://www.gst.gov.in/' },
+  { id: 'rcmc', code: 'RCMC_IIA', title: '4. IIA Membership & Export Promotion Council RCMC', authority: 'IIA IEFC / DGFT e-RCMC', cost: 'Nominal Annual Fee', timeline: '3–5 Days', summary: 'Required to claim DGFT incentives, MAI trade fair subsidies, and Preferential Certificates of Origin through IIA.', url: 'https://www.iiaonline.in/' },
+  { id: 'rodtep', code: 'RODTEP', title: '5. RoDTEP & Duty Drawback Incentive Setup', authority: 'ICEGATE e-Credit Ledger', cost: 'Free (Select on Shipping Bill)', timeline: 'Auto-credit post-EGM', summary: 'Declare RoDTEP ("Y") and All-Industry Duty Drawback on every Shipping Bill to recover 2.5%–5.5% of FOB value directly into your bank / transferable e-scrip.', url: 'https://www.icegate.gov.in/' },
+  { id: 'ecgc', code: 'ECGC', title: '6. ECGC Export Credit Risk Insurance', authority: 'ECGC Ltd (GOI)', cost: '~0.4%–0.8% of Shipment', timeline: '3–7 Days', summary: 'Protects MSME exporters up to 85–90% against foreign buyer default or bankruptcy, and unlocks higher bank packing credit limits.', url: 'https://www.ecgc.in/' },
+  { id: 'finance', code: 'EXPORT_FINANCE', title: '7. Pre-Shipment (PCFC / EPC) & Post-Shipment Finance', authority: 'Scheduled Commercial Banks / SIDBI', cost: 'Subsidised Interest Rate', timeline: '7–15 Days', summary: 'Finance raw material & manufacturing against confirmed PO/LC at lower foreign-currency (PCFC) or rupee export credit rates.', url: 'https://www.sidbi.in/' },
+  { id: 'coo', code: 'IIA_COO', title: '8. IIA Preferential Certificate of Origin (COO) & FTA Compliance', authority: 'IIA Export Facilitation Centre (IEFC)', cost: 'Member Preferential Fee', timeline: 'Same Day / 24 Hrs', summary: 'Issue Preferential COO (UAE CEPA, Australia ECTA, EFTA TEPA, ASEAN, Japan, Korea) so your foreign buyer pays 0% import duty.', url: 'https://www.iiaonline.in/' }
+];
+
+app.get('/api/compliance/guide', (req, res) => {
+  res.json({ ok: true, pillars: COMPLIANCE_PILLARS });
+});
+
+app.post('/api/compliance/assess', (req, res) => {
+  const {
+    companyName = '',
+    memberPhone = '',
+    hsn = '',
+    targetMarket = 'United Arab Emirates',
+    plannedFobUsd = 50000,
+    completedIds = []
+  } = req.body || {};
+  const doneSet = new Set(Array.isArray(completedIds) ? completedIds : []);
+  const scorePct = Math.round((doneSet.size / COMPLIANCE_PILLARS.length) * 100);
+  const tier = scorePct >= 85 ? 'Export Ready' : scorePct >= 50 ? 'Nearly Ready — Final Steps' : 'Starter — Setup Required';
+  const missing = COMPLIANCE_PILLARS.filter((p) => !doneSet.has(p.id));
+  const fob = Math.max(1000, Number(plannedFobUsd) || 50000);
+  const estWorkingCapitalInrLakh = Number(((fob * 85 * 0.75) / 100000).toFixed(1));
+  const estEcgcPremiumUsd = Number((fob * 0.006).toFixed(0));
+  const estEcgcCoverUsd = Number((fob * 0.85).toFixed(0));
+
+  const record = {
+    id: `RDY-${Date.now()}`,
+    createdAt: new Date().toISOString(),
+    istTime: getIstTimestamp(),
+    companyName: String(companyName || 'IIA Member Unit').trim(),
+    memberPhone: cleanPhone10(memberPhone || req.headers['x-member-phone'] || '') || 'Guest',
+    hsn: String(hsn || '').replace(/\D/g, '').slice(0, 6),
+    targetMarket: String(targetMarket || '').trim(),
+    plannedFobUsd: fob,
+    scorePct,
+    tier,
+    completedCount: doneSet.size,
+    totalPillars: COMPLIANCE_PILLARS.length,
+    missingSteps: missing.map((m) => m.title)
+  };
+
+  const list = readJson(READINESS_FILE, []);
+  list.unshift(record);
+  if (list.length > 1000) list.length = 1000;
+  writeJson(READINESS_FILE, list);
+
+  recordActivity({
+    action: 'EXPORT_READINESS_CHECK',
+    category: 'PHASE3_COMPLIANCE',
+    memberPhone: record.memberPhone,
+    hsn: record.hsn,
+    country: record.targetMarket,
+    company: record.companyName,
+    details: `Score: ${scorePct}% (${tier}) | Missing: ${missing.length} step(s) | Planned FOB $${fob}`,
+    req
+  });
+  createDailyBackup('readiness_check');
+
+  res.json({
+    ok: true,
+    assessment: record,
+    missingPillars: missing,
+    financeEstimate: {
+      plannedFobUsd: fob,
+      estWorkingCapitalInrLakh,
+      estEcgcPremiumUsd,
+      estEcgcCoverUsd
+    }
+  });
+});
+
+// Admin Activity Log, Readiness Assessments & Daily Backup Endpoints
+app.get('/api/admin/activity', requireAdmin, (req, res) => {
+  const { date = '', action = '', phone = '', limit = 300 } = req.query;
+  const all = readJson(ACTIVITY_FILE, []);
+  const filtered = all.filter((a) => {
+    const mDate = !date || a.date === date;
+    const mAct = !action || a.action === action;
+    const mPhone = !phone || String(a.memberPhone || '').includes(phone);
+    return mDate && mAct && mPhone;
+  });
+  const today = getIstDateStr();
+  const todayEvents = all.filter((a) => a.date === today);
+  const byAction = {};
+  all.forEach((a) => { byAction[a.action] = (byAction[a.action] || 0) + 1; });
+  res.json({
+    ok: true,
+    total: all.length,
+    todayCount: todayEvents.length,
+    uniqueMembers: Array.from(new Set(all.map((a) => a.memberPhone).filter((p) => p && p !== 'Guest'))).length,
+    byAction,
+    logs: filtered.slice(0, Math.min(1000, Number(limit) || 300))
+  });
+});
+
+app.get('/api/admin/activity/csv', requireAdmin, (req, res) => {
+  const all = readJson(ACTIVITY_FILE, []);
+  const esc = (v) => '"' + String(v || '').replace(/"/g, '""') + '"';
+  const rows = [
+    ['Timestamp_IST', 'Date', 'Category', 'Action', 'Member_Phone', 'HSN', 'Country', 'Company', 'Details', 'IP'].join(','),
+    ...all.map((a) => [esc(a.istTime), esc(a.date), esc(a.category), esc(a.action), esc(a.memberPhone), esc(a.hsn), esc(a.country), esc(a.company), esc(a.details), esc(a.ip)].join(','))
+  ];
+  res.setHeader('Content-Type', 'text/csv; charset=utf-8');
+  res.setHeader('Content-Disposition', `attachment; filename="iia-export-activity-${getIstDateStr()}.csv"`);
+  res.send(rows.join('\n'));
+});
+
+app.get('/api/admin/readiness', requireAdmin, (req, res) => {
+  res.json({ ok: true, assessments: readJson(READINESS_FILE, []) });
+});
+
+app.get('/api/admin/backups', requireAdmin, (req, res) => {
+  fs.mkdirSync(BACKUPS_DIR, { recursive: true });
+  const files = fs.readdirSync(BACKUPS_DIR).filter((f) => f.startsWith('backup-') && f.endsWith('.json')).sort().reverse();
+  const backups = files.map((f) => {
+    const full = path.join(BACKUPS_DIR, f);
+    const stat = fs.statSync(full);
+    const parsed = readJson(full, {});
+    return {
+      fileName: f,
+      date: parsed.date || f.replace(/^backup-|\.json$/g, ''),
+      generatedAtIst: parsed.generatedAtIst || stat.mtime.toISOString(),
+      trigger: parsed.trigger || 'auto',
+      sizeKb: Number((stat.size / 1024).toFixed(1)),
+      summary: parsed.summary || {}
+    };
+  });
+  res.json({ ok: true, today: getIstDateStr(), backups });
+});
+
+app.post('/api/admin/backup/create', requireAdmin, (req, res) => {
+  const snap = createDailyBackup('manual_admin');
+  if (!snap) return res.status(500).json({ ok: false, error: 'Failed to create daily backup.' });
+  res.json({ ok: true, date: snap.date, generatedAtIst: snap.generatedAtIst, summary: snap.summary });
+});
+
+app.get('/api/admin/backups/:date/download', requireAdmin, (req, res) => {
+  const date = String(req.params.date || '').replace(/[^0-9-]/g, '');
+  const file = path.join(BACKUPS_DIR, `backup-${date}.json`);
+  if (!fs.existsSync(file)) return res.status(404).json({ ok: false, error: 'Backup not found for that date.' });
+  res.setHeader('Content-Type', 'application/json; charset=utf-8');
+  res.setHeader('Content-Disposition', `attachment; filename="iia-export-connect-backup-${date}.json"`);
+  res.send(fs.readFileSync(file, 'utf8'));
+});
+
 app.get('/admin', (req, res) => {
   const adminPath = path.join(PUBLIC_DIR, 'admin.html');
   if (fs.existsSync(adminPath)) return res.sendFile(adminPath);
@@ -852,6 +1121,10 @@ app.get('/admin', (req, res) => {
 app.get('*', (req, res) => {
   res.sendFile(path.join(PUBLIC_DIR, 'index.html'));
 });
+
+// Ensure today's daily backup exists on startup and refresh hourly
+createDailyBackup('server_startup');
+setInterval(() => createDailyBackup('hourly_auto'), 60 * 60 * 1000);
 
 app.listen(PORT, '0.0.0.0', () => {
   console.log(`IIA Export Connect (IEFC) running on port ${PORT}`);
