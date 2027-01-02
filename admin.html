@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IEFC Admin Portal — IIA Export Connect</title>
+  <style>
+    :root {
+      --navy: #0b2247;
+      --saffron: #f59e0b;
+      --green: #16a34a;
+      --blue: #2563eb;
+      --red: #dc2626;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
+    body { background: var(--bg); color: var(--text); }
+
+    .iia-banner {
+      background: #ffffff url('iia-banner-bg.png') right center / cover no-repeat;
+      border-bottom: 3px solid #8b1e24;
+      padding: 10px 20px;
+      width: 100%;
+    }
+    .iia-banner-inner { max-width: 1240px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+    .iia-banner-svg { height: 62px; width: auto; max-width: 100%; object-fit: contain; display: block; }
+
+    header { background: var(--navy); color: #fff; padding: 14px 22px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; box-shadow: 0 3px 12px rgba(0,0,0,0.15); }
+    .brand h1 { font-size: 19px; }
+    .brand h1 span { color: var(--saffron); }
+    .brand p { font-size: 12px; color: #cbd5e1; }
+
+    .container { max-width: 1240px; margin: 20px auto; padding: 0 18px 48px; }
+    .panel { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 20px; margin-bottom: 18px; box-shadow: 0 2px 10px rgba(15,23,42,0.04); }
+    .panel h2 { font-size: 17px; color: var(--navy); margin-bottom: 4px; }
+    .panel p.sub { font-size: 13px; color: var(--muted); margin-bottom: 14px; }
+
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(185px, 1fr)); gap: 12px; margin-bottom: 18px; }
+    .kpi { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; }
+    .kpi span { font-size: 12px; color: var(--muted); font-weight: 600; }
+    .kpi strong { display: block; font-size: 20px; color: var(--navy); margin-top: 4px; }
+    .kpi.ok strong { color: var(--green); }
+    .kpi.warn strong { color: #b45309; }
+
+    .tabs { display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; }
+    .tab { padding: 10px 16px; border-radius: 9px; border: 1px solid var(--border); background: #fff; color: var(--muted); font-weight: 700; font-size: 13px; cursor: pointer; }
+    .tab.active { background: var(--navy); color: #fff; border-color: var(--navy); }
+
+    .btn { padding: 9px 15px; border-radius: 8px; border: none; font-weight: 700; font-size: 13px; cursor: pointer; }
+    .btn-primary { background: var(--blue); color: #fff; }
+    .btn-green { background: var(--green); color: #fff; }
+    .btn-saffron { background: var(--saffron); color: #0f172a; }
+    .btn-danger { background: #fee2e2; color: var(--red); border: 1px solid #fecaca; }
+    .btn-outline { background: #fff; color: var(--navy); border: 1.5px solid var(--navy); text-decoration: none; display: inline-block; }
+    .btn-sm { padding: 6px 10px; font-size: 12px; }
+
+    .pill { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 700; }
+    .pill-green { background: #dcfce7; color: #166534; }
+    .pill-blue { background: #dbeafe; color: #1e40af; }
+    .pill-amber { background: #fef3c7; color: #92400e; }
+
+    input, select, textarea { padding: 9px 12px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 13px; background: #fff; }
+    textarea { width: 100%; min-height: 120px; font-family: Consolas, monospace; font-size: 12px; }
+
+    table { width: 100%; border-collapse: collapse; font-size: 12.5px; margin-top: 10px; }
+    th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--border); vertical-align: top; }
+    th { background: #f8fafc; color: var(--navy); font-weight: 700; }
+    .hidden { display: none !important; }
+
+    .login-box { max-width: 440px; margin: 48px auto; background: #fff; border: 1px solid var(--border); border-radius: 16px; padding: 26px; box-shadow: 0 12px 30px rgba(15,23,42,0.08); }
+  </style>
+</head>
+<body>
+
+  <div class="iia-banner">
+    <div class="iia-banner-inner">
+      <img src="iia-official-banner-logo.svg" onerror="this.onerror=null;this.src='https://iiaonline.in/content/img/IIA%20Logo%20PNG.png';" alt="Indian Industries Association" class="iia-banner-svg" />
+      <div style="text-align:right;">
+        <div style="font-size:12px;font-weight:700;color:#8b1e24;">IEFC Admin Control Centre (Lucknow HO)</div>
+        <div style="font-size:11.5px;color:#475569;">Volza/Eximpedia Buyer Uploads • Live Enrichment • COO Desk</div>
+      </div>
+    </div>
+  </div>
+
+  <header>
+    <div class="brand">
+      <h1>🛡️ IIA EXPORT CONNECT — <span>IEFC ADMIN PORTAL</span></h1>
+      <p>Restricted Management Console for Foreign Buyer Directory, Smart CSV Imports &amp; Certificate of Origin Desk</p>
+    </div>
+    <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+      <a href="/" class="btn btn-saffron btn-sm" style="text-decoration:none;">← Open Public Export Portal</a>
+      <button id="logoutBtn" class="btn btn-outline btn-sm hidden" style="background:rgba(255,255,255,0.12);color:#fff;border-color:rgba(255,255,255,0.35);" onclick="adminLogout()">Sign Out</button>
+    </div>
+  </header>
+
+  <!-- LOGIN GATE -->
+  <div id="loginGate" class="login-box">
+    <h2 style="color:var(--navy);margin-bottom:6px;">🔐 IEFC Admin Sign In</h2>
+    <p style="font-size:13px;color:var(--muted);margin-bottom:14px;">Enter the IIA Head Office Admin Passcode to manage foreign buyer directories, CSV uploads, and COO applications.</p>
+    <form onsubmit="adminLogin(event)">
+      <label style="font-size:12px;font-weight:700;display:block;margin-bottom:6px;">Admin Passcode</label>
+      <input id="adminPassInput" type="password" required placeholder="Enter IEFC Admin Passcode" style="width:100%;margin-bottom:12px;" />
+      <button type="submit" class="btn btn-primary" style="width:100%;">Unlock IEFC Admin Portal</button>
+    </form>
+    <div id="loginErr" style="color:var(--red);font-size:12.5px;margin-top:10px;"></div>
+  </div>
+
+  <!-- MAIN ADMIN DASHBOARD -->
+  <div id="adminApp" class="container hidden">
+
+    <!-- LIVE PHASE 2 INTEGRATION HEALTH -->
+    <div class="kpi-grid">
+      <div class="kpi ok"><span>UN Comtrade + GLEIF 2.5M+</span><strong id="stCore">Checking...</strong></div>
+      <div class="kpi ok"><span>Free Website &amp; Email Finder</span><strong id="stFreeEnrich">Live (₹0)</strong></div>
+      <div class="kpi" id="kpiApolloBox"><span>Apollo.io API Enrichment</span><strong id="stApollo">Checking...</strong></div>
+      <div class="kpi ok"><span>Twilio WhatsApp OTP</span><strong id="stTwilio">Checking...</strong></div>
+      <div class="kpi"><span>Live Buyer Directory</span><strong id="stBuyers">0</strong></div>
+      <div class="kpi"><span>COO Applications</span><strong id="stCoo">0</strong></div>
+    </div>
+
+    <div class="tabs">
+      <button class="tab active" onclick="switchAdminTab('csv', this)">📥 Smart Volza / Eximpedia CSV Upload</button>
+      <button class="tab" onclick="switchAdminTab('buyers', this)">🎯 Manage Buyer Directory</button>
+      <button class="tab" onclick="switchAdminTab('coo', this)">📜 IIA COO Desk &amp; Approvals</button>
+    </div>
+
+    <!-- TAB 1: SMART CSV IMPORTER -->
+    <section id="atab-csv" class="panel">
+      <h2>Smart Bulk Importer — Volza, Eximpedia, Embassy &amp; EPC Buyer Lists</h2>
+      <p class="sub">Upload any <code>.csv</code> file (supports quoted fields and auto-detects Volza / Eximpedia / IIA column headers like <em>Consignee Name, Buyer Name, Importer, Destination Country, HS Code, Product Description, Email, Value USD</em>). Automatically maps India FTAs and skips duplicates!</p>
+
+      <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px;">
+        <input type="file" id="csvFileInput" accept=".csv,.txt" onchange="handleCsvFile(event)" />
+        <button class="btn btn-outline btn-sm" onclick="downloadSampleCsv()">⬇️ Download Sample CSV</button>
+        <button class="btn btn-saffron btn-sm" onclick="parseCsvPreview()">🔍 Preview Parsed Rows</button>
+      </div>
+
+      <textarea id="bulkCsv" placeholder="Paste Volza / Eximpedia / Embassy CSV here (with or without headers)...&#10;Example:&#10;Consignee Name,Destination Country,City,HS Code,Product Description,Contact Name,Email,Value USD&#10;&quot;Al-Futtaim Footwear Trading LLC&quot;,United Arab Emirates,Dubai,6402,&quot;EVA/PU Sports Footwear&quot;,Khalid Al-Suwaidi,buying@alfuttaim-example.ae,$850,000"></textarea>
+
+      <div id="csvPreviewWrap" class="hidden" style="margin-top:14px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+          <strong id="csvPreviewCount" style="color:var(--navy);font-size:13.5px;"></strong>
+          <button class="btn btn-green" onclick="publishParsedBuyers()">⬆️ Publish Verified Buyers to Live Public Portal</button>
+        </div>
+        <div style="overflow-x:auto;max-height:300px;border:1px solid var(--border);border-radius:10px;">
+          <table>
+            <thead><tr><th>Company</th><th>Country / City</th><th>HSN</th><th>Product Need</th><th>Auto FTA</th><th>Contact &amp; Email</th></tr></thead>
+            <tbody id="csvPreviewBody"></tbody>
+          </table>
+        </div>
+      </div>
+      <div id="csvResultMsg" class="hidden" style="margin-top:12px;background:#ecfdf5;border:1px solid #16a34a;padding:10px 12px;border-radius:8px;color:#14532d;font-size:13px;"></div>
+    </section>
+
+    <!-- TAB 2: MANAGE LIVE BUYER DIRECTORY -->
+    <section id="atab-buyers" class="panel hidden">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px;">
+        <div>
+          <h2>Manage Live Foreign Buyer Directory</h2>
+          <p class="sub" style="margin-bottom:0;">Search, enrich websites/emails, export to Excel/CSV, or remove outdated custom buyer entries.</p>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <input id="adminBuyerSearch" placeholder="Filter company, HSN, country..." oninput="renderAdminBuyers()" />
+          <button class="btn btn-outline btn-sm" onclick="exportAdminBuyersCsv()">⬇️ Export All Buyers CSV</button>
+        </div>
+      </div>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead><tr><th>Company &amp; Location</th><th>HSN &amp; Product</th><th>FTA</th><th>Contact / Email / Website</th><th>Source</th><th>Actions</th></tr></thead>
+          <tbody id="adminBuyersBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- TAB 3: COO DESK -->
+    <section id="atab-coo" class="panel hidden">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px;">
+        <div>
+          <h2>IIA Certificate of Origin (COO) Applications Desk</h2>
+          <p class="sub" style="margin-bottom:0;">Review exporter COO requests submitted via the Public Portal and update issuance status in real time.</p>
+        </div>
+        <button class="btn btn-outline btn-sm" onclick="exportCooCsv()">⬇️ Export COO Register CSV</button>
+      </div>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead><tr><th>Ref No</th><th>Exporter / Phone</th><th>IEC / GSTIN</th><th>HSN</th><th>Destination &amp; FTA</th><th>FOB (USD)</th><th>Status</th></tr></thead>
+          <tbody id="adminCooBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+  </div>
+
+  <script>
+    let adminPasscode = sessionStorage.getItem('iia_exp_admin_pass') || '';
+    let allBuyers = [];
+    let allCoo = [];
+    let parsedCsvBuyers = [];
+
+    function switchAdminTab(id, el) {
+      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+      if (el) el.classList.add('active');
+      ['csv', 'buyers', 'coo'].forEach(t => {
+        document.getElementById('atab-' + t).classList.toggle('hidden', t !== id);
+      });
+    }
+
+    async function adminLogin(e) {
+      e.preventDefault();
+      const code = document.getElementById('adminPassInput').value.trim();
+      const err = document.getElementById('loginErr');
+      err.textContent = '';
+      try {
+        const r = await fetch('/api/admin/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ passcode: code })
+        });
+        const d = await r.json();
+        if (!r.ok || !d.ok) {
+          err.textContent = d.error || 'Invalid passcode.';
+          return;
+        }
+        adminPasscode = code;
+        sessionStorage.setItem('iia_exp_admin_pass', code);
+        showAdminDashboard();
+      } catch (_) {
+        err.textContent = 'Could not reach server. Please try again.';
+      }
+    }
+
+    function adminLogout() {
+      sessionStorage.removeItem('iia_exp_admin_pass');
+      adminPasscode = '';
+      document.getElementById('adminApp').classList.add('hidden');
+      document.getElementById('logoutBtn').classList.add('hidden');
+      document.getElementById('loginGate').classList.remove('hidden');
+    }
+
+    async function showAdminDashboard() {
+      document.getElementById('loginGate').classList.add('hidden');
+      document.getElementById('adminApp').classList.remove('hidden');
+      document.getElementById('logoutBtn').classList.remove('hidden');
+      await refreshAdminData();
+    }
+
+    async function refreshAdminData() {
+      try {
+        const [health, buyRes, cooRes] = await Promise.all([
+          fetch('/api/health').then(r => r.json()),
+          fetch('/api/buyers').then(r => r.json()),
+          fetch('/api/coo').then(r => r.json())
+        ]);
+        document.getElementById('stCore').textContent = health.comtradeLive && health.gleifLive ? 'Live & Active' : 'Check';
+        document.getElementById('stTwilio').textContent = health.twilioConfigured ? 'Live (+91 86018 55549)' : 'Preview Mode';
+        const apBox = document.getElementById('kpiApolloBox');
+        if (health.apolloConfigured) {
+          document.getElementById('stApollo').textContent = 'Connected (Live)';
+          apBox.className = 'kpi ok';
+        } else {
+          document.getElementById('stApollo').textContent = 'Optional Key Not Set';
+          apBox.className = 'kpi warn';
+        }
+        allBuyers = buyRes.buyers || [];
+        allCoo = cooRes.requests || [];
+        document.getElementById('stBuyers').textContent = allBuyers.length;
+        document.getElementById('stCoo').textContent = allCoo.length;
+        renderAdminBuyers();
+        renderAdminCoo();
+      } catch (_) {}
+    }
+
+    // RFC-4180 CSV parser (handles quoted commas)
+    function parseCsvLines(text) {
+      const rows = [];
+      let row = [];
+      let cur = '';
+      let inQuotes = false;
+      for (let i = 0; i < text.length; i++) {
+        const ch = text[i];
+        const next = text[i + 1];
+        if (inQuotes) {
+          if (ch === '"' && next === '"') { cur += '"'; i++; }
+          else if (ch === '"') { inQuotes = false; }
+          else { cur += ch; }
+        } else {
+          if (ch === '"') { inQuotes = true; }
+          else if (ch === ',') { row.push(cur.trim()); cur = ''; }
+          else if (ch === '\n' || ch === '\r') {
+            if (ch === '\r' && next === '\n') i++;
+            row.push(cur.trim());
+            if (row.some(c => c !== '')) rows.push(row);
+            row = []; cur = '';
+          } else { cur += ch; }
+        }
+      }
+      if (cur.length || row.length) {
+        row.push(cur.trim());
+        if (row.some(c => c !== '')) rows.push(row);
+      }
+      return rows;
+    }
+
+    function inferFtaFromCountry(country) {
+      const c = String(country || '').toLowerCase();
+      if (c.includes('emirates') || c === 'uae' || c.includes('dubai')) return 'UAE_CEPA';
+      if (c.includes('australia')) return 'AUS_ECTA';
+      if (c.includes('switzerland') || c.includes('norway') || c.includes('iceland')) return 'EFTA_TEPA';
+      if (c.includes('japan')) return 'JAPAN_CEPA';
+      if (c.includes('korea')) return 'KOREA_CEPA';
+      if (c.includes('mauritius')) return 'MAURITIUS_CECPA';
+      if (/singapore|malaysia|vietnam|thailand|indonesia|philippines/.test(c)) return 'ASEAN_AIFTA';
+      return 'MFN';
+    }
+
+    function handleCsvFile(e) {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        document.getElementById('bulkCsv').value = String(reader.result || '').trim();
+        parseCsvPreview();
+      };
+      reader.readAsText(file);
+    }
+
+    function parseCsvPreview() {
+      const raw = (document.getElementById('bulkCsv').value || '').trim();
+      if (!raw) return alert('Paste or upload a CSV file first.');
+      const rows = parseCsvLines(raw);
+      if (!rows.length) return alert('No valid rows found.');
+
+      const firstLower = rows[0].map(h => h.toLowerCase());
+      const hasHeader = firstLower.some(h => /company|consignee|buyer|importer|country|hsn|hs code|email/.test(h));
+      let dataRows = rows;
+      let idx = { company: 0, country: 1, city: 2, hsn: 3, productNeed: 4, fta: 5, contactName: 6, email: 7, value: -1, website: -1 };
+
+      if (hasHeader) {
+        dataRows = rows.slice(1);
+        const findCol = (re) => firstLower.findIndex(h => re.test(h));
+        idx = {
+          company: findCol(/company|consignee|buyer|importer|organization/),
+          country: findCol(/country|destination|market/),
+          city: findCol(/city|port|location/),
+          hsn: findCol(/hsn|hs.?code|tariff|commodity/),
+          productNeed: findCol(/product|description|item|need|goods/),
+          fta: findCol(/fta|agreement/),
+          contactName: findCol(/contact|person|manager|name/),
+          email: findCol(/email|mail/),
+          value: findCol(/value|usd|import.?val|fob/),
+          website: findCol(/website|domain|url/)
+        };
+        if (idx.company < 0) idx.company = 0;
+      }
+
+      parsedCsvBuyers = dataRows.map(r => {
+        const company = r[idx.company] || '';
+        if (!company) return null;
+        const country = (idx.country >= 0 ? r[idx.country] : '') || 'United Arab Emirates';
+        const ftaVal = idx.fta >= 0 && r[idx.fta] ? r[idx.fta] : inferFtaFromCountry(country);
+        return {
+          company,
+          country,
+          city: idx.city >= 0 ? (r[idx.city] || '') : '',
+          hsn: (idx.hsn >= 0 ? (r[idx.hsn] || '') : '').replace(/\D/g, '').slice(0, 8) || 'Export',
+          productNeed: idx.productNeed >= 0 ? (r[idx.productNeed] || '') : '',
+          fta: ftaVal,
+          contactName: (idx.contactName >= 0 ? r[idx.contactName] : '') || 'Procurement Team',
+          email: idx.email >= 0 ? (r[idx.email] || '') : '',
+          website: idx.website >= 0 ? (r[idx.website] || '') : '',
+          annualImportUsd: (idx.value >= 0 && r[idx.value]) ? r[idx.value] : 'Verified Importer',
+          source: 'IIA IEFC Admin CSV Import'
+        };
+      }).filter(Boolean);
+
+      document.getElementById('csvPreviewWrap').classList.remove('hidden');
+      document.getElementById('csvPreviewCount').textContent = `✅ Parsed ${parsedCsvBuyers.length} buyer row(s) (${hasHeader ? 'Smart Header Auto-Mapped' : 'Standard Column Order'}). Showing first 25:`;
+      document.getElementById('csvPreviewBody').innerHTML = parsedCsvBuyers.slice(0, 25).map(b => `
+        <tr>
+          <td><strong>${b.company}</strong></td>
+          <td>${b.city ? b.city + ', ' : ''}${b.country}</td>
+          <td><span class="pill pill-blue">${b.hsn}</span></td>
+          <td>${b.productNeed || '—'}</td>
+          <td><span class="pill pill-green">${b.fta}</span></td>
+          <td>${b.contactName}${b.email ? '<br/>📧 ' + b.email : ''}</td>
+        </tr>
+      `).join('');
+    }
+
+    async function publishParsedBuyers() {
+      if (!parsedCsvBuyers.length) parseCsvPreview();
+      if (!parsedCsvBuyers.length) return;
+      try {
+        const r = await fetch('/api/admin/buyers/bulk', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'x-admin-passcode': adminPasscode },
+          body: JSON.stringify({ buyers: parsedCsvBuyers })
+        });
+        const d = await r.json();
+        if (!r.ok || !d.ok) return alert(d.error || 'Upload failed.');
+        const msg = document.getElementById('csvResultMsg');
+        msg.classList.remove('hidden');
+        msg.innerHTML = `✅ Published <strong>${d.added} new foreign buyer(s)</strong> to the live Public Portal! (${d.skippedDuplicates || 0} duplicate(s) automatically skipped. Total IEFC custom buyers: <strong>${d.totalCustom}</strong>.)`;
+        document.getElementById('bulkCsv').value = '';
+        parsedCsvBuyers = [];
+        document.getElementById('csvPreviewWrap').classList.add('hidden');
+        await refreshAdminData();
+      } catch (_) {
+        alert('Upload error. Please check connection.');
+      }
+    }
+
+    function downloadSampleCsv() {
+      const sample = [
+        'Consignee Name,Destination Country,City,HS Code,Product Description,Contact Name,Email,Value USD',
+        '"Al-Futtaim Footwear Trading LLC",United Arab Emirates,Dubai,6402,"EVA/PU Rubber Sports Footwear & Sandals",Khalid Al-Suwaidi,buying@alfuttaim-example.ae,$850000',
+        '"Pacific Hardware Imports Pty Ltd",Australia,Melbourne,7318,"Stainless Steel Bolts & Industrial Fasteners",Mark Wilson,procurement@pacifichardware-example.com.au,$620000'
+      ].join('\n');
+      const blob = new Blob([sample], { type: 'text/csv' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'iia-iefc-volza-sample.csv';
+      a.click();
+    }
+
+    function renderAdminBuyers() {
+      const q = (document.getElementById('adminBuyerSearch').value || '').toLowerCase();
+      const list = allBuyers.filter(b => !q || (b.company || '').toLowerCase().includes(q) || (b.country || '').toLowerCase().includes(q) || String(b.hsn || '').includes(q));
+      document.getElementById('adminBuyersBody').innerHTML = list.map(b => {
+        const isSeed = String(b.id || '').startsWith('BUY-');
+        return `
+          <tr>
+            <td><strong>${b.company}</strong><br/><span style="color:var(--muted);font-size:11.5px;">${b.city ? b.city + ', ' : ''}${b.country}</span></td>
+            <td><span class="pill pill-blue">${b.hsn}</span><br/><span style="font-size:11.5px;">${b.productNeed || ''}</span></td>
+            <td><span class="pill pill-green">${b.fta || 'MFN'}</span></td>
+            <td>${b.contactName || '—'}${b.email ? '<br/>📧 ' + b.email : ''}${b.website ? '<br/>🌐 ' + b.website : ''}</td>
+            <td style="font-size:11.5px;color:var(--muted);">${b.source || ''}</td>
+            <td>
+              ${isSeed ? '<span style="font-size:11px;color:var(--muted);">Core Seed</span>' : `<button class="btn btn-danger btn-sm" onclick="deleteBuyer('${b.id}')">🗑️ Delete</button>`}
+            </td>
+          </tr>
+        `;
+      }).join('') || '<tr><td colspan="6" style="color:var(--muted);">No buyers matched.</td></tr>';
+    }
+
+    async function deleteBuyer(id) {
+      if (!confirm('Remove this buyer from the live IIA directory?')) return;
+      const r = await fetch(`/api/admin/buyers/${encodeURIComponent(id)}`, {
+        method: 'DELETE',
+        headers: { 'x-admin-passcode': adminPasscode }
+      });
+      if (r.ok) await refreshAdminData();
+    }
+
+    function renderAdminCoo() {
+      const statuses = [
+        'Submitted to IIA IEFC / COO Desk (Lucknow HO)',
+        'Under Verification',
+        'Approved & e-COO Issued',
+        'Action Required'
+      ];
+      document.getElementById('adminCooBody').innerHTML = allCoo.map(r => `
+        <tr>
+          <td><strong>${r.refNo}</strong></td>
+          <td><strong>${r.companyName}</strong><br/><span style="font-size:11.5px;color:var(--muted);">📱 ${r.phone || '—'}</span></td>
+          <td>${r.iecCode || '—'}${r.gstin ? '<br/><span style="font-size:11px;color:var(--muted);">' + r.gstin + '</span>' : ''}</td>
+          <td><span class="pill pill-blue">${r.hsn}</span></td>
+          <td>${r.destinationCountry}<br/><span class="pill pill-amber">${r.ftaCode}</span></td>
+          <td><strong>$${Number(r.invoiceValueUsd || 0).toLocaleString()}</strong></td>
+          <td>
+            <select onchange="updateCooStatus('${r.refNo}', this.value)" style="font-size:12px;padding:5px 8px;">
+              ${statuses.map(s => `<option value="${s}" ${r.status === s ? 'selected' : ''}>${s}</option>`).join('')}
+            </select>
+          </td>
+        </tr>
+      `).join('') || '<tr><td colspan="7" style="color:var(--muted);">No COO applications submitted yet.</td></tr>';
+    }
+
+    async function updateCooStatus(refNo, status) {
+      await fetch(`/api/admin/coo/${encodeURIComponent(refNo)}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json', 'x-admin-passcode': adminPasscode },
+        body: JSON.stringify({ status })
+      });
+      await refreshAdminData();
+    }
+
+    function exportAdminBuyersCsv() {
+      const esc = (v) => '"' + String(v || '').replace(/"/g, '""') + '"';
+      const rows = [
+        ['ID','Company','Country','City','HSN','ProductNeed','FTA','ContactName','Email','Website','Source'].join(','),
+        ...allBuyers.map(b => [esc(b.id),esc(b.company),esc(b.country),esc(b.city),esc(b.hsn),esc(b.productNeed),esc(b.fta),esc(b.contactName),esc(b.email),esc(b.website),esc(b.source)].join(','))
+      ];
+      const blob = new Blob([rows.join('\n')], { type: 'text/csv' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `iia-iefc-buyers-${new Date().toISOString().slice(0,10)}.csv`;
+      a.click();
+    }
+
+    function exportCooCsv() {
+      const esc = (v) => '"' + String(v || '').replace(/"/g, '""') + '"';
+      const rows = [
+        ['RefNo','Company','IEC','GSTIN','Phone','HSN','Destination','FTA','FOB_USD','Status','CreatedAt'].join(','),
+        ...allCoo.map(r => [esc(r.refNo),esc(r.companyName),esc(r.iecCode),esc(r.gstin),esc(r.phone),esc(r.hsn),esc(r.destinationCountry),esc(r.ftaCode),esc(r.invoiceValueUsd),esc(r.status),esc(r.createdAt)].join(','))
+      ];
+      const blob = new Blob([rows.join('\n')], { type: 'text/csv' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `iia-coo-register-${new Date().toISOString().slice(0,10)}.csv`;
+      a.click();
+    }
+
+    if (adminPasscode) {
+      fetch('/api/admin/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ passcode: adminPasscode })
+      }).then(r => r.ok ? showAdminDashboard() : adminLogout()).catch(() => {});
+    }
+  </script>
+</body>
+</html>

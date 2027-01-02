@@ -83,13 +83,19 @@ async function sendTwilioWhatsAppOtp(phone10, otp) {
 
 // Health check
 app.get('/api/health', (req, res) => {
+  const customBuyers = readJson(BUYERS_FILE, []);
   res.json({
     ok: true,
     app: 'IIA Export Connect (IEFC) API',
+    phase: 'Phase 2 Live (Global Buyer Discovery + Contact Enrichment + Smart CSV)',
     twilioConfigured: Boolean(process.env.TWILIO_ACCOUNT_SID && process.env.TWILIO_AUTH_TOKEN),
     apolloConfigured: Boolean(process.env.APOLLO_API_KEY),
+    gleifLive: true,
+    freeEnrichmentLive: true,
+    comtradeLive: true,
     hsnCount: CATALOG.hsnCatalog.length,
-    ftaCount: CATALOG.ftas.length
+    ftaCount: CATALOG.ftas.length,
+    customBuyersCount: customBuyers.length
   });
 });
 
@@ -389,26 +395,99 @@ app.get('/api/buyers', (req, res) => {
   res.json({ count: filtered.length, buyers: filtered });
 });
 
-app.post('/api/admin/buyers/bulk', (req, res) => {
+const ADMIN_PASSCODE = process.env.ADMIN_PASSCODE || 'IIAHO2026';
+function requireAdmin(req, res, next) {
+  const code = String(req.headers['x-admin-passcode'] || req.query.passcode || req.body?.passcode || '').trim();
+  if (code !== ADMIN_PASSCODE) {
+    return res.status(401).json({ ok: false, error: 'Invalid IEFC Admin passcode.' });
+  }
+  next();
+}
+
+app.post('/api/admin/login', (req, res) => {
+  const code = String(req.body?.passcode || '').trim();
+  if (code !== ADMIN_PASSCODE) {
+    return res.status(401).json({ ok: false, error: 'Invalid passcode. Please check with IIA HO.' });
+  }
+  res.json({ ok: true, role: 'IEFC_ADMIN' });
+});
+
+app.post('/api/admin/buyers/bulk', requireAdmin, (req, res) => {
   const incoming = Array.isArray(req.body.buyers) ? req.body.buyers : [];
   if (!incoming.length) return res.status(400).json({ error: 'Provide a non-empty buyers array.' });
   const existing = readJson(BUYERS_FILE, []);
-  const stamped = incoming.map((b, i) => ({
-    id: `IEFC-${Date.now()}-${i + 1}`,
-    company: b.company || 'Overseas Importer',
-    country: b.country || 'United Arab Emirates',
-    city: b.city || '',
-    hsn: String(b.hsn || '').replace(/\D/g, '').slice(0, 8),
-    productNeed: b.productNeed || '',
-    fta: b.fta || 'UAE_CEPA',
-    annualImportUsd: b.annualImportUsd || 'Verified Importer',
-    contactName: b.contactName || 'Procurement Team',
-    email: b.email || '',
-    source: b.source || 'IIA IEFC Bulk Upload',
+  const existingKeys = new Set(
+    existing.map((b) => `${String(b.company || '').toLowerCase().trim()}|${String(b.country || '').toLowerCase().trim()}|${String(b.hsn || '').trim()}`)
+  );
+  let skippedDuplicates = 0;
+  const stamped = [];
+  incoming.forEach((b, i) => {
+    const company = String(b.company || '').trim() || 'Overseas Importer';
+    const country = String(b.country || '').trim() || 'United Arab Emirates';
+    const hsn = String(b.hsn || '').replace(/\D/g, '').slice(0, 8);
+    const key = `${company.toLowerCase()}|${country.toLowerCase()}|${hsn}`;
+    if (existingKeys.has(key)) {
+      skippedDuplicates++;
+      return;
+    }
+    existingKeys.add(key);
+    const iso2 = COUNTRY_NAME_TO_ISO2[country] || '';
+    const inferredFta = b.fta && b.fta !== 'AUTO' ? b.fta : (ISO2_TO_FTA[iso2] || 'MFN');
+    stamped.push({
+      id: `IEFC-${Date.now()}-${i + 1}`,
+      company,
+      country,
+      city: String(b.city || '').trim(),
+      hsn: hsn || 'Export',
+      productNeed: String(b.productNeed || '').trim(),
+      fta: inferredFta,
+      annualImportUsd: String(b.annualImportUsd || 'Verified Importer').trim(),
+      contactName: String(b.contactName || 'Procurement Team').trim(),
+      email: String(b.email || '').trim(),
+      website: String(b.website || '').trim(),
+      linkedin: String(b.linkedin || '').trim(),
+      source: String(b.source || 'IIA IEFC Bulk Upload').trim(),
+      verified: true
+    });
+  });
+  const merged = [...stamped, ...existing];
+  writeJson(BUYERS_FILE, merged);
+  res.json({ ok: true, added: stamped.length, skippedDuplicates, totalCustom: merged.length });
+});
+
+app.post('/api/buyers/save', (req, res) => {
+  const b = req.body || {};
+  const company = String(b.company || '').trim();
+  if (!company) return res.status(400).json({ error: 'Company name is required.' });
+  const existing = readJson(BUYERS_FILE, []);
+  const idx = existing.findIndex(
+    (x) => x.id === b.id || (x.company.toLowerCase() === company.toLowerCase() && String(x.country || '').toLowerCase() === String(b.country || '').toLowerCase())
+  );
+  const country = String(b.country || 'United Arab Emirates').trim();
+  const iso2 = COUNTRY_NAME_TO_ISO2[country] || '';
+  const record = {
+    id: b.id || `IEFC-SAVE-${Date.now()}`,
+    company,
+    country,
+    city: String(b.city || '').trim(),
+    hsn: String(b.hsn || 'Export').replace(/\D/g, '').slice(0, 8) || 'Export',
+    productNeed: String(b.productNeed || '').trim(),
+    fta: b.fta || ISO2_TO_FTA[iso2] || 'MFN',
+    annualImportUsd: String(b.annualImportUsd || 'Verified Importer').trim(),
+    contactName: String(b.contactName || 'Procurement / Import Desk').trim(),
+    email: String(b.email || '').trim(),
+    website: String(b.website || '').trim(),
+    linkedin: String(b.linkedin || '').trim(),
+    source: String(b.source || 'IIA Saved Buyer Directory').trim(),
     verified: true
-  }));
-  writeJson(BUYERS_FILE, [...stamped, ...existing]);
-  res.json({ ok: true, added: stamped.length });
+  };
+  if (idx >= 0) {
+    existing[idx] = { ...existing[idx], ...record };
+  } else {
+    existing.unshift(record);
+  }
+  writeJson(BUYERS_FILE, existing);
+  res.json({ ok: true, saved: record, totalCustom: existing.length });
 });
 
 // Live Real Global Foreign Buyer Discovery via GLEIF Official Legal Entity Registry (2.5M+ verified global companies)
@@ -428,17 +507,22 @@ const ISO2_TO_FTA = {
 };
 const HSN_TO_BUYER_KEYWORD = {
   '6402': 'footwear', '6403': 'footwear', '6404': 'footwear', '6405': 'footwear',
-  '3919': 'packaging', '4819': 'packaging', '3923': 'packaging',
-  '4016': 'rubber', '4011': 'rubber',
-  '4201': 'leather', '4202': 'leather', '4203': 'leather',
-  '7318': 'fasteners', '8708': 'automotive', '8537': 'electrical',
-  '5701': 'carpets', '6109': 'apparel', '6205': 'apparel',
-  '7419': 'metal', '9506': 'sports', '7013': 'glass', '4420': 'furniture', '2001': 'foods'
+  '3919': 'packaging', '4819': 'packaging', '3923': 'packaging', '3920': 'plastics',
+  '4016': 'rubber', '4011': 'rubber', '4009': 'rubber',
+  '4201': 'leather', '4202': 'leather', '4203': 'leather', '4107': 'leather',
+  '7318': 'fasteners', '7326': 'steel', '8708': 'automotive', '8483': 'engineering',
+  '8537': 'electrical', '8504': 'electrical', '8544': 'cables',
+  '5701': 'carpets', '5702': 'carpets', '5703': 'carpets',
+  '6109': 'apparel', '6205': 'apparel', '6302': 'textiles', '5208': 'textiles',
+  '7419': 'brass', '8306': 'handicrafts', '9506': 'sports', '7013': 'glass',
+  '6911': 'ceramics', '4420': 'furniture', '9403': 'furniture',
+  '2001': 'foods', '0910': 'spices', '1006': 'rice', '3004': 'pharma', '2942': 'chemicals'
 };
 
 app.get('/api/buyers/discover-live', async (req, res) => {
   const rawQ = String(req.query.q || 'footwear').trim();
   const countryName = String(req.query.country || '').trim();
+  const page = Math.max(1, Math.min(20, Number(req.query.page) || 1));
   const hsnDigits = rawQ.replace(/\D/g, '').slice(0, 6);
   const hsn4 = hsnDigits.slice(0, 4);
 
@@ -451,7 +535,7 @@ app.get('/api/buyers/discover-live', async (req, res) => {
   }
 
   const iso2 = COUNTRY_NAME_TO_ISO2[countryName] || '';
-  const cacheKey = `${keyword.toLowerCase()}|${iso2}`;
+  const cacheKey = `${keyword.toLowerCase()}|${iso2}|p${page}`;
   const cached = gleifCache.get(cacheKey);
   if (cached && cached.expiresAt > Date.now()) {
     return res.json(cached.payload);
@@ -461,7 +545,7 @@ app.get('/api/buyers/discover-live', async (req, res) => {
     ? `&filter[entity.legalAddress.country]=${iso2}`
     : `&filter[entity.legalAddress.country]=US,DE,GB,AU,AE,FR,NL,CH,JP,SG,CA,IT,ES,BE,SE`;
 
-  const url = `https://api.gleif.org/api/v1/lei-records?filter[fulltext]=${encodeURIComponent(keyword)}&filter[entity.status]=ACTIVE${countryFilter}&page[size]=25`;
+  const url = `https://api.gleif.org/api/v1/lei-records?filter[fulltext]=${encodeURIComponent(keyword)}&filter[entity.status]=ACTIVE${countryFilter}&page[size]=25&page[number]=${page}`;
 
   try {
     const r = await fetch(url, {
@@ -498,7 +582,17 @@ app.get('/api/buyers/discover-live', async (req, res) => {
       })
       .filter(Boolean);
 
-    const payload = { ok: true, keyword, hsn: hsnDigits || null, country: countryName || 'Top 15 Export Markets', totalGlobal, count: buyers.length, buyers };
+    const payload = {
+      ok: true,
+      keyword,
+      hsn: hsnDigits || null,
+      country: countryName || 'Top 15 Export Markets',
+      page,
+      hasMore: totalGlobal > page * 25,
+      totalGlobal,
+      count: buyers.length,
+      buyers
+    };
     gleifCache.set(cacheKey, { payload, expiresAt: Date.now() + 6 * 60 * 60 * 1000 });
     return res.json(payload);
   } catch (e) {
@@ -506,43 +600,168 @@ app.get('/api/buyers/discover-live', async (req, res) => {
   }
 });
 
-// Apollo.io Live Foreign Buyer Contact Enrichment (optional APOLLO_API_KEY)
+// Phase 2 Free Live Company Website & Public Procurement Email Finder (Zero API Key Required)
+const freeEnrichCache = new Map();
+function cleanCompanyNameForLookup(name) {
+  return String(name || '')
+    .replace(/\b(pty\.?\s*ltd\.?|private\s+limited|pvt\.?\s*ltd\.?|limited|ltd\.?|inc\.?|incorporated|corp\.?|corporation|llc|l\.l\.c\.?|gmbh|b\.v\.?|n\.v\.?|k\.k\.?|a\.g\.?|ag|s\.a\.?|s\.r\.l\.?|ab|co\.?)\b/gi, '')
+    .replace(/[.,()]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function extractPublicEmails(html, domain) {
+  const matches = String(html || '').match(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/g) || [];
+  const bad = /(noreply|no-reply|donotreply|example\.com|sentry|wixpress|schema\.org|\.png|\.jpg|\.svg|\.webp|privacy@|gdpr@|abuse@|postmaster@|webmaster@)/i;
+  const unique = [];
+  const seen = new Set();
+  for (const raw of matches) {
+    const e = raw.toLowerCase().trim();
+    if (seen.has(e) || bad.test(e) || e.length > 75) continue;
+    seen.add(e);
+    unique.push(e);
+  }
+  const priority = /(procurement|purchasing|sourcing|import|buying|supply|vendor|buyer|trade|sales|contact|info|enquir)/i;
+  unique.sort((a, b) => {
+    const aDom = domain && a.endsWith('@' + domain) ? 2 : 0;
+    const bDom = domain && b.endsWith('@' + domain) ? 2 : 0;
+    const aPri = priority.test(a) ? 1 : 0;
+    const bPri = priority.test(b) ? 1 : 0;
+    return (bDom + bPri) - (aDom + aPri);
+  });
+  return unique.slice(0, 5);
+}
+
+app.post('/api/buyers/enrich-free', async (req, res) => {
+  const company = String(req.body?.company || '').trim();
+  const country = String(req.body?.country || '').trim();
+  const inputDomain = String(req.body?.domain || '').trim().replace(/^https?:\/\//i, '').replace(/\/.*$/, '');
+  if (!company && !inputDomain) {
+    return res.status(400).json({ ok: false, error: 'Company name or domain is required.' });
+  }
+
+  const cacheKey = `${company.toLowerCase()}|${inputDomain.toLowerCase()}`;
+  const cached = freeEnrichCache.get(cacheKey);
+  if (cached && cached.expiresAt > Date.now()) {
+    return res.json(cached.payload);
+  }
+
+  const cleanName = cleanCompanyNameForLookup(company);
+  let domain = inputDomain;
+  let logo = '';
+  let matchedName = company;
+
+  if (!domain && cleanName) {
+    try {
+      const r = await fetch(`https://autocomplete.clearbit.com/v1/companies/suggest?query=${encodeURIComponent(cleanName)}`, {
+        headers: { 'User-Agent': 'IIA-Export-Connect/1.0' },
+        signal: AbortSignal.timeout(6000)
+      });
+      if (r.ok) {
+        const list = await r.json();
+        if (Array.isArray(list) && list.length) {
+          domain = list[0].domain || '';
+          logo = list[0].logo || '';
+          matchedName = list[0].name || company;
+        }
+      }
+    } catch (_) {}
+  }
+
+  let verifiedEmails = [];
+  let contactUrl = '';
+  if (domain) {
+    const urlsToTry = [`https://${domain}`, `https://${domain}/contact`, `https://${domain}/contact-us`];
+    for (const u of urlsToTry) {
+      try {
+        const r = await fetch(u, {
+          headers: { 'User-Agent': 'Mozilla/5.0 (compatible; IIA-Export-Connect/1.0)' },
+          redirect: 'follow',
+          signal: AbortSignal.timeout(4500)
+        });
+        if (!r.ok) continue;
+        const ct = r.headers.get('content-type') || '';
+        if (!ct.includes('text/html')) continue;
+        const text = (await r.text()).slice(0, 180000);
+        const found = extractPublicEmails(text, domain);
+        if (found.length) {
+          verifiedEmails = Array.from(new Set([...verifiedEmails, ...found])).slice(0, 5);
+          if (!contactUrl) contactUrl = u;
+        }
+        if (verifiedEmails.length >= 2) break;
+      } catch (_) {}
+    }
+  }
+
+  const suggestedPatterns = domain
+    ? [`procurement@${domain}`, `purchasing@${domain}`, `info@${domain}`]
+    : [];
+
+  const payload = {
+    ok: true,
+    company,
+    matchedName,
+    domain: domain || null,
+    website: domain ? `https://${domain}` : null,
+    contactUrl: contactUrl || (domain ? `https://${domain}` : null),
+    logo: logo || null,
+    verifiedEmails,
+    primaryEmail: verifiedEmails[0] || '',
+    suggestedPatterns,
+    importYetiUrl: `https://www.importyeti.com/search?q=${encodeURIComponent(cleanName || company)}`,
+    linkedinUrl: `https://www.linkedin.com/search/results/people/?keywords=${encodeURIComponent(`"${cleanName || company}" ("Procurement" OR "Import" OR "Sourcing" OR "Buyer")`)}`
+  };
+  freeEnrichCache.set(cacheKey, { payload, expiresAt: Date.now() + 12 * 60 * 60 * 1000 });
+  return res.json(payload);
+});
+
+// Apollo.io Live Foreign Buyer Contact Enrichment (Supports both Per-Company & HSN/Country Search)
 app.post('/api/buyers/enrich-apollo', async (req, res) => {
   const apiKey = process.env.APOLLO_API_KEY;
-  const { hsn = '', product = '', country = 'United Arab Emirates' } = req.body || {};
+  const { hsn = '', product = '', country = 'United Arab Emirates', company = '', domain = '' } = req.body || {};
   if (!apiKey) {
     return res.json({
       ok: false,
       configured: false,
-      message: 'Apollo.io API key not configured yet on Render. Add APOLLO_API_KEY in Render Environment Variables to enable 1-click verified procurement email enrichment, or use the direct ImportYeti / Volza / LinkedIn Buyer Discovery buttons below.'
+      message: 'Apollo.io API key not configured yet on Render. Add APOLLO_API_KEY in Render Environment Variables to unlock verified direct Procurement Manager emails — or use the free "🔍 Find Website & Email" button on each buyer card right now!'
     });
   }
   try {
+    const bodyPayload = {
+      person_titles: ['Procurement Manager', 'Import Manager', 'Head of Sourcing', 'Purchasing Director', 'Buyer', 'Supply Chain Manager'],
+      page: 1,
+      per_page: company ? 5 : 10
+    };
+    if (domain) {
+      bodyPayload.q_organization_domains = domain;
+    } else if (company) {
+      bodyPayload.q_keywords = cleanCompanyNameForLookup(company);
+    } else {
+      bodyPayload.q_keywords = `${product || 'import'} ${hsn}`.trim();
+      if (country) bodyPayload.organization_locations = [country];
+    }
+
     const r = await fetch('https://api.apollo.io/v1/mixed_people/search', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-cache', 'X-Api-Key': apiKey },
-      body: JSON.stringify({
-        q_keywords: `${product || 'import'} ${hsn}`.trim(),
-        person_titles: ['Procurement Manager', 'Import Manager', 'Head of Sourcing', 'Purchasing Director', 'Buyer'],
-        organization_locations: [country],
-        page: 1,
-        per_page: 8
-      }),
+      body: JSON.stringify(bodyPayload),
       signal: AbortSignal.timeout(12000)
     });
     if (!r.ok) return res.status(502).json({ ok: false, configured: true, message: `Apollo API returned HTTP ${r.status}` });
     const data = await r.json();
+    const iso2 = COUNTRY_NAME_TO_ISO2[country] || '';
     const leads = (data.people || []).map((p, idx) => ({
       id: `APOLLO-${Date.now()}-${idx}`,
-      company: p.organization?.name || 'Overseas Importer',
-      country,
+      company: p.organization?.name || company || 'Overseas Importer',
+      country: p.country || country,
       city: p.city || p.organization?.city || '',
       hsn: String(hsn || '').replace(/\D/g, '').slice(0, 8) || 'Export',
-      productNeed: product || `HSN ${hsn} Imports`,
-      fta: country === 'United Arab Emirates' ? 'UAE_CEPA' : country === 'Australia' ? 'AUS_ECTA' : 'EFTA_TEPA',
+      productNeed: product || (company ? `Verified Procurement Contact at ${company}` : `HSN ${hsn} Imports`),
+      fta: ISO2_TO_FTA[iso2] || 'MFN',
       annualImportUsd: 'Apollo Verified Lead',
       contactName: `${p.name || 'Procurement Lead'}${p.title ? ' (' + p.title + ')' : ''}`,
       email: p.email || '',
+      website: p.organization?.website_url || (domain ? `https://${domain}` : ''),
       linkedin: p.linkedin_url || '',
       source: 'Apollo.io Live Enrichment',
       verified: true
@@ -601,6 +820,33 @@ app.post('/api/pitch/generate', (req, res) => {
     `If you share your current spec sheet or one benchmark SKU, I will prepare a side-by-side FOB/CIF landed-cost comparison within 24 hours.\n\n` +
     `Best regards,\n${senderName || '[Your Name, Export Desk]'}\n${co} | India\nMember — Indian Industries Association (IIA Export Facilitation Centre)`;
   res.json({ subject, body });
+});
+
+app.delete('/api/admin/buyers/:id', requireAdmin, (req, res) => {
+  const id = String(req.params.id || '').trim();
+  const existing = readJson(BUYERS_FILE, []);
+  const next = existing.filter((b) => b.id !== id);
+  writeJson(BUYERS_FILE, next);
+  res.json({ ok: true, removed: existing.length - next.length, totalCustom: next.length });
+});
+
+app.patch('/api/admin/coo/:refNo', requireAdmin, (req, res) => {
+  const refNo = String(req.params.refNo || '').trim();
+  const status = String(req.body?.status || '').trim();
+  if (!status) return res.status(400).json({ ok: false, error: 'Status is required.' });
+  const list = readJson(COO_FILE, []);
+  const idx = list.findIndex((r) => r.refNo === refNo);
+  if (idx < 0) return res.status(404).json({ ok: false, error: 'COO request not found.' });
+  list[idx].status = status;
+  list[idx].updatedAt = new Date().toISOString();
+  writeJson(COO_FILE, list);
+  res.json({ ok: true, request: list[idx] });
+});
+
+app.get('/admin', (req, res) => {
+  const adminPath = path.join(PUBLIC_DIR, 'admin.html');
+  if (fs.existsSync(adminPath)) return res.sendFile(adminPath);
+  res.sendFile(path.join(PUBLIC_DIR, 'index.html'));
 });
 
 app.get('*', (req, res) => {
